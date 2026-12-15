@@ -1,3 +1,9 @@
+.pointer-spark {
+  position: fixed; z-index: 31; translate: -50% -50%;
+  pointer-events: none; user-select: none; line-height: 1;
+  text-shadow: 0 0 7px currentColor;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   // 用按钮中心作圆心，同时切换整页颜色，避免单个控件滞后。
   :root:active-view-transition * { transition: none !important; }
@@ -30,7 +36,7 @@
     45% { scale: 1.23; }
   }
 
-  .site-header :is(.panel, .dropdown), .catalog .options.expanded, :is(.subject, .branch) .sections,
+  .site-header :is(.panel, .dropdown), .catalog .options.expanded, .effects [role=group],
   dialog[open]:has(.query), .reader-sheet[open] { animation: reveal .2s cubic-bezier(.2,.75,.3,1); }
   @keyframes reveal {
     from { opacity: 0; translate: 0 -6px; }
@@ -38,10 +44,34 @@
   dialog[open]::backdrop { animation: shade .2s ease-out; }
   @keyframes shade { from { opacity: 0; } }
 
+  .fold-enter-active, .fold-leave-active {
+    display: grid; grid-template-rows: 1fr;
+    transition: grid-template-rows .24s ease, opacity .18s;
+    > .sections { min-height: 0; overflow: hidden; }
+  }
+  .fold-enter-from, .fold-leave-to { grid-template-rows: 0fr; opacity: 0; }
+  .fold-leave-active { pointer-events: none; }
+
   .branch svg, .reading-tools summary svg { transition: transform .18s; }
   a .lucide-arrow-right { transition: translate .2s; }
   a:is(:hover, :focus-visible) .lucide-arrow-right { translate: 3px; }
   .home-body .topic .art { transition: transform .55s cubic-bezier(.2,.75,.3,1); }
   .home-body .topic:is(:hover, :focus-visible) .art { transform: translateX(-4px) rotate(-12deg) scale(1.07); }
   .home-body .topic:active .art { transform: scale(.94); transition-duration: .12s; }
+  @media (hover: hover) and (pointer: fine) {
+    .home-body .entry {
+      isolation: isolate;
+      &::before {
+        content: ''; position: absolute; inset: 4px -12px; z-index: -1;
+        border-radius: 12px; pointer-events: none; opacity: 0;
+        background: linear-gradient(95deg, color-mix(in srgb, var(--sun) 9%, transparent), transparent);
+        transition: opacity .2s;
+      }
+      &:is(:hover, :focus-within)::before { opacity: 1; }
+    }
+    .home-body .topic {
+      transition: translate .2s, box-shadow .2s, border-color .2s;
+      &:hover { translate: 0 -2px; }
+    }
+  }
 }

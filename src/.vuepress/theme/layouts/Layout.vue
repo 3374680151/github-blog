@@ -6,6 +6,8 @@ import { usePosts } from '../posts'
 import { topicGroups } from '../data/topics'
 import SiteHeader from '../components/SiteHeader.vue'
 import SiteSearch from '../components/SiteSearch.vue'
+import ScrollRing from '../components/ScrollRing.vue'
+import { useLibrary } from '../composables/useLibrary'
 import Home from './Home.vue'
 import Categories from './Categories.vue'
 import Archives from './Archives.vue'
@@ -19,6 +21,7 @@ import Tools from './Tools.vue'
 const page = usePageData()
 const site = useSiteData()
 const posts = usePosts()
+const { notice } = useLibrary()
 const groups = computed(() => topicGroups(posts.value))
 const post = computed(() => posts.value.find(item => item.path === page.value.path))
 
@@ -74,6 +77,11 @@ watch(() => route.fullPath, () => {
   searchOpen.value = false
   revealAnchor()
 }, { flush: 'post' })
+watch(() => route.path, () => {
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    document.getElementById('main')?.animate({ opacity: [.72, 1] }, { duration: 180, easing: 'ease-out' })
+  }
+}, { flush: 'post' })
 </script>
 
 <template>
@@ -99,10 +107,19 @@ watch(() => route.fullPath, () => {
     <RouteLink to="/tools/">工具箱</RouteLink>
     <a href="#top">回到顶部 <ArrowUp :size="15" /></a>
   </footer>
+  <ScrollRing v-if="!post" />
+  <div role="status" class="notice" :class="{ shown: notice }">{{ notice }}</div>
   <SiteSearch v-if="searchOpen" :posts="posts" @close="searchOpen = false" />
 </template>
 
 <style scoped>
+.notice {
+  position: fixed; z-index: 15; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom));
+  translate: -50% 8px; opacity: 0; pointer-events: none;
+  padding: 8px 18px; background: var(--ink); color: var(--paper); border-radius: 24px;
+  font-size: 14px; box-shadow: 0 4px 16px #051b3f22; transition: opacity .18s, translate .2s;
+}
+.notice.shown { translate: -50% 0; opacity: 1; }
 main.shell { scroll-margin-top: var(--bar); }
 main.shell:not(.reader), main.shell + footer { width: var(--home-width); }
 main.shell + footer { margin-top: 64px; }

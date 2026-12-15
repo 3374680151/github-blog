@@ -17,6 +17,8 @@ type Library = {
 const key = 'codeseed:reader:' + withBase('/')
 const library = shallowRef<Library>({ saved: [], finished: [], last: [], font: 17, wrap: false, articles: {} })
 let initialized = false
+const notice = shallowRef('')
+let noticeTimer: ReturnType<typeof setTimeout>
 
 function update(changes: Partial<Library>) {
   library.value = { ...library.value, ...changes }
@@ -25,7 +27,13 @@ function update(changes: Partial<Library>) {
 
 function toggle(field: 'saved' | 'finished', path: string) {
   const paths = library.value[field]
-  update({ [field]: paths.includes(path) ? paths.filter(item => item !== path) : [path, ...paths] })
+  const remove = paths.includes(path)
+  update({ [field]: remove ? paths.filter(item => item !== path) : [path, ...paths] })
+  notice.value = field === 'saved'
+    ? (remove ? '已取消收藏' : '已收藏文章')
+    : (remove ? '已标为未读' : '已标为已读')
+  clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => { notice.value = '' }, 1500)
 }
 
 function remember(path: string, anchor: string, collection: string | undefined, progress: number) {
@@ -56,5 +64,5 @@ export function useLibrary() {
       }
     } catch { /* 损坏的记录不影响页面阅读 */ }
   })
-  return { library, update, toggle, remember, resume }
+  return { library, notice, update, toggle, remember, resume }
 }

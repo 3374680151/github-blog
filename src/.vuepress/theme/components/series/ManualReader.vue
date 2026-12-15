@@ -10,6 +10,7 @@ import BookNav from '../BookNav.vue'
 import ReadingOutline from '../ReadingOutline.vue'
 import ReadingTools from '../ReadingTools.vue'
 import ImagePreview from '../ImagePreview.vue'
+import ScrollRing from '../ScrollRing.vue'
 import ManualHeader from './ManualHeader.vue'
 
 const props = defineProps<{ book: Manual; title: string; post?: Post; sections: Post['sections'] }>()
@@ -68,6 +69,7 @@ function show(name: '目录' | '阅读设置') {
       <ReadingTools v-if="post" :path="post.path" />
     </aside>
     <ImagePreview v-if="post" ref="preview" />
+    <ScrollRing v-if="post" :reading="progress" />
     <dialog class="reader-sheet" ref="sheet" :aria-label="panel" @click.self="sheet?.close()" @close="panel = ''">
       <div class="sheet-body">
         <div class="sheet-title">

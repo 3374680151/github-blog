@@ -28,14 +28,18 @@ const rows = computed(() => expanded.value || props.searching ? props.items : pr
           <ChevronDown :size="16" />
         </button>
       </div>
-      <div v-if="open === post.path" class="sections">
-        <div v-for="heading in post.sections" :key="heading.link">
-          <RouteLink :to="readingLink(post.path, collection, heading.link)">{{ heading.title }}</RouteLink>
-          <RouteLink v-for="child in heading.children" :key="child.link" class="sub" :style="{ paddingLeft: (child.depth ?? 1) * 14 + 'px' }" :to="readingLink(post.path, collection, child.link)">
-            {{ child.title }}
-          </RouteLink>
+      <Transition name="fold">
+        <div v-if="open === post.path">
+          <div class="sections">
+            <div v-for="heading in post.sections" :key="heading.link">
+              <RouteLink :to="readingLink(post.path, collection, heading.link)">{{ heading.title }}</RouteLink>
+              <RouteLink v-for="child in heading.children" :key="child.link" class="sub" :style="{ paddingLeft: (child.depth ?? 1) * 14 + 'px' }" :to="readingLink(post.path, collection, child.link)">
+                {{ child.title }}
+              </RouteLink>
+            </div>
+          </div>
         </div>
-      </div>
+      </Transition>
     </li>
     <li v-if="!searching && items.length > preview">
       <button class="more" :aria-expanded="expanded" @click="expanded = !expanded">

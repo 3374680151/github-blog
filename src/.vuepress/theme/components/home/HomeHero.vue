@@ -2,6 +2,8 @@
 import { onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
 import { usePageFrontmatter, withBase } from 'vuepress/client'
 import { Pause, Play } from '@lucide/vue'
+import { effect, sparkle } from '../../composables/useEffects'
+import EffectPicker from './EffectPicker.vue'
 
 const home = usePageFrontmatter<{ headline: string; description: string }>()
 const slides = [
@@ -25,6 +27,7 @@ const visible = shallowRef(false)
 const touch = shallowRef<PointerEvent>()
 let observer: IntersectionObserver
 let motion: MediaQueryList
+let lastSpark = 0
 
 function followMotionPreference() {
   paused.value = motion.matches
@@ -43,7 +46,13 @@ function swipe(event: PointerEvent) {
 }
 
 function moveSky(event: PointerEvent) {
-  if (event.pointerType !== 'mouse' || activeIndex.value || motion.matches || !orbit.value || !hero.value) return
+  if (event.pointerType !== 'mouse' || motion.matches || effect.value === 'off' || event.buttons) return
+  if ((event.target as Element).closest('.carousel-controls, .effects')) return
+  if (event.timeStamp - lastSpark > 58) {
+    lastSpark = event.timeStamp
+    sparkle(event.clientX, event.clientY, Math.random() * 12 - 6, 16, 6 + Math.random() * 4, '#b6e9ff')
+  }
+  if (activeIndex.value || !orbit.value || !hero.value) return
   const rect = hero.value.getBoundingClientRect()
   const x = (event.clientX - rect.left) / rect.width - .5
   const y = (event.clientY - rect.top) / rect.height - .5
@@ -87,12 +96,17 @@ onUnmounted(() => {
         alt=""
       />
     </div>
-    <div ref="orbit" class="orbit" :class="{ bright: activeIndex === 0 }" aria-hidden="true" />
+    <div ref="orbit" class="orbit" :class="{ bright: activeIndex === 0 }" aria-hidden="true">
+      <template v-if="activeIndex === 0 && visible && !paused && effect !== 'off'">
+        <i v-for="n in 18" :key="n" :style="{ left: (n * 37 % 97) + '%', top: (n * 19 % 43) + '%', animationDelay: -n * .73 + 's' }" />
+      </template>
+    </div>
 
     <div class="hero-content">
       <h1>{{ home.headline }}</h1>
       <p v-if="home.description">{{ home.description }}</p>
     </div>
+    <EffectPicker />
 
     <div class="carousel-controls" role="group" aria-label="切换背景图"
       :class="{ stopped: paused || hovered || !visible || touch }">
@@ -166,7 +180,14 @@ onUnmounted(() => {
   transition: translate .65s ease-out, opacity .9s;
   opacity: 0;
   &.bright { opacity: 1; }
+  i {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%;
+    background: white; box-shadow: 0 0 7px 1px #78c9ff;
+    animation: twinkle 3.6s ease-in-out alternate infinite;
+  }
 }
+@keyframes twinkle { from { opacity: .1; } to { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .orbit i { display: none; } }
 
 .hero-content {
   text-shadow: 0 3px 24px rgb(0 8 30 / 55%);

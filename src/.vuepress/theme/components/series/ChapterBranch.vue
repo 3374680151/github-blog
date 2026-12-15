@@ -27,13 +27,17 @@ const level = computed(() => props.depth ?? 0)
         <button v-if="!sidebar && post.sections.length" :aria-label="post.title + '的小节目录'" title="小节目录"
           :aria-expanded="opened?.has(post.path)" @click="emit('toggle', post.path)"><ChevronDown :size="16" /></button>
       </div>
-      <div v-if="!sidebar && opened?.has(post.path)" class="sections">
-        <div v-for="item in post.sections" :key="item.link">
-          <RouteLink :class="{ match: section === item }" :to="chapterLink(book, post, item.link)">{{ item.title }}</RouteLink>
-          <RouteLink v-for="child in item.children" :key="child.link" class="sub" :style="{ '--depth': child.depth }"
-            :class="{ match: section === child }" :to="chapterLink(book, post, child.link)">{{ child.title }}</RouteLink>
+      <Transition name="fold">
+        <div v-if="!sidebar && opened?.has(post.path)">
+          <div class="sections">
+            <div v-for="item in post.sections" :key="item.link">
+              <RouteLink :class="{ match: section === item }" :to="chapterLink(book, post, item.link)">{{ item.title }}</RouteLink>
+              <RouteLink v-for="child in item.children" :key="child.link" class="sub" :style="{ '--depth': child.depth }"
+                :class="{ match: section === child }" :to="chapterLink(book, post, child.link)">{{ child.title }}</RouteLink>
+            </div>
+          </div>
         </div>
-      </div>
+      </Transition>
     </div>
     <template v-for="child in tree.children" :key="child.id">
       <details v-if="sidebar" :open="current?.folders[level] === child.title">

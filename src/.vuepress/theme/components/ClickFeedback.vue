@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, shallowRef } from 'vue'
+import { effect, restoreEffect, sparkle } from '../composables/useEffects'
 
 const pulse = shallowRef<{ id: number; x: number; y: number; sky: boolean }>()
 
@@ -7,16 +8,34 @@ function respond(event: MouseEvent) {
   const target = event.target
   if (!(target instanceof Element) || !event.detail || event.button !== 0) return
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  if (target.closest('dialog, input, textarea, select, label, [contenteditable], .appearance, .prose')) return
+  if (effect.value === 'off' || target.closest('dialog, input, textarea, select, label, [contenteditable], .appearance, .prose, .effects')) return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.getSelection()?.isCollapsed) return
 
   const control = target.closest('a[href], button:enabled, summary')
   const sky = !control && !!target.closest('.hero')
-  if (!control && !sky && !target.matches('#app, main, .home-body, footer.shell')) return
+  if (!control) {
+    if (!sky && !target.matches('#app, main, .home-body, footer.shell, .direction-row, .catalog, .library')) return
+    if (document.querySelector('.manual-reader')) return
+    const { clientX: x, clientY: y } = event
+    if (effect.value === 'heart') {
+      sparkle(x, y, Math.random() * 24 - 12, -72, 23, '#ff739f', true)
+      return
+    }
+    const color = sky ? '#b5efff' : 'var(--sun)'
+    const count = event instanceof PointerEvent && event.pointerType === 'touch' ? 4 : 6
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2 * Math.PI / count + .36
+      const radius = (sky ? 32 : 18) + Math.random() * 18
+      sparkle(x, y, radius * Math.cos(angle), radius * Math.sin(angle), 6 + Math.random() * 6, color)
+    }
+  }
   pulse.value = { id: event.timeStamp, x: event.clientX, y: event.clientY, sky }
 }
 
-onMounted(() => document.addEventListener('click', respond, true))
+onMounted(() => {
+  restoreEffect()
+  document.addEventListener('click', respond, true)
+})
 onUnmounted(() => document.removeEventListener('click', respond, true))
 </script>
 
@@ -59,7 +78,7 @@ onUnmounted(() => document.removeEventListener('click', respond, true))
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    box-shadow: 0 0 12px 5px currentColor, 48px -13px, -44px 27px, -28px -47px, 22px 49px;
+    box-shadow: 0 0 12px 5px currentColor;
   }
 }
 @keyframes ripple {
