@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, watch } from 'vue'
 import { Content, RouteLink, usePageData, useRoute, useSiteData } from 'vuepress/client'
 import { ArrowUp } from '@lucide/vue'
 import { usePosts } from '../posts'
@@ -25,11 +25,25 @@ const post = computed(() => posts.value.find(item => item.path === page.value.pa
 const route = useRoute()
 const dark = shallowRef(false)
 const searchOpen = shallowRef(false)
-function toggleTheme() {
+function switchAppearance() {
   dark.value = !dark.value
   const mode = dark.value ? 'dark' : 'light'
   document.documentElement.dataset.theme = mode
   try { localStorage.setItem('appearance', mode) } catch {}
+}
+function toggleTheme(event: MouseEvent) {
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    switchAppearance()
+    return
+  }
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const x = rect.left + rect.width / 2
+  const y = rect.top + rect.height / 2
+  document.documentElement.style.setProperty('--theme-origin', `${x}px ${y}px`)
+  document.startViewTransition(() => {
+    switchAppearance()
+    return nextTick()
+  })
 }
 function onKeydown(event: KeyboardEvent) {
   if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return

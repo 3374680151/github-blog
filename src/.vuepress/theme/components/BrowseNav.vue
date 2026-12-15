@@ -130,9 +130,12 @@ onUnmounted(() => clearTimeout(timer))
   display: flex; align-items: center; position: relative; gap: 7px; min-height: var(--bar);
   font-size: 15px; font-weight: 500; white-space: nowrap;
   &:is([aria-current], [aria-expanded=true], :hover) { color: var(--active, var(--accent)); }
-  &[aria-current]::after {
+  &::after {
     position: absolute; bottom: 0; content: ''; inset-inline: 0; height: 3px; border-radius: 2px; background: currentColor;
+    transform: scaleX(0); transition: transform .22s, opacity .22s;
   }
+  &:is(:hover, :focus-visible, [aria-expanded=true])::after { transform: scaleX(.64); opacity: .55; }
+  &[aria-current]::after { transform: scaleX(1); opacity: 1; }
 }
 .trigger svg { transition: transform .16s; }
 .trigger[aria-expanded=true] svg { transform: rotate(180deg); }
@@ -163,7 +166,7 @@ onUnmounted(() => clearTimeout(timer))
 .mobile {
   display: block;
   .trigger, .direct { width: 100%; justify-content: space-between; min-height: 44px; padding-inline: 14px; }
-  [aria-current]::after { display: none; }
+  .trigger::after, .direct::after { display: none; }
   .other { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .other .direct { justify-content: center; padding: 0; }
   .panel {

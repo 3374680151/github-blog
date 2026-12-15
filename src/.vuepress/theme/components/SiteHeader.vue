@@ -6,7 +6,7 @@ import type { TopicGroup } from '../data/topics'
 import BrowseNav from './BrowseNav.vue'
 
 const props = defineProps<{ dark: boolean; chapter: boolean; groups: TopicGroup[] }>()
-defineEmits<{ search: []; theme: [] }>()
+defineEmits<{ search: []; theme: [event: MouseEvent] }>()
 const site = useSiteData()
 const route = useRoute()
 const current = computed(() => {
@@ -67,7 +67,7 @@ watch(() => route.fullPath, () => { open.value = false })
         <button class="icon-btn" aria-label="搜索文章" title="搜索文章 (⌘ / Ctrl + K)" aria-haspopup="dialog" @click="open = false; $emit('search')">
           <Search :size="19" />
         </button>
-        <button class="icon-btn" :aria-label="dark ? '切换浅色模式' : '切换深色模式'" @click="$emit('theme')">
+        <button class="icon-btn appearance" :aria-label="dark ? '切换浅色模式' : '切换深色模式'" @click="$emit('theme', $event)">
           <Sun v-if="dark" :size="19" /><Moon v-else :size="18" />
         </button>
         <button ref="trigger" class="menu" :aria-expanded="open" aria-controls="more-nav"
@@ -112,6 +112,8 @@ watch(() => route.fullPath, () => { open.value = false })
 .tools { justify-self: end; gap: 4px; }
 .menu { min-height: 42px; font-size: 14px; border-radius: 10px; justify-content: center; }
 .menu span { gap: 4px; border-left: 1px solid var(--line); padding-left: 16px; margin-left: 6px; }
+.menu span svg { transition: rotate .2s; }
+.menu[aria-expanded=true] span svg { rotate: 180deg; }
 .menu > svg, .mobile-links { display: none; }
 .menu[aria-expanded=true], .menu:hover { color: var(--accent); }
 .dropdown {

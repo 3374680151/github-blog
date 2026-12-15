@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, shallowRef } from 'vue'
+import { onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
 import { usePageFrontmatter, withBase } from 'vuepress/client'
 import { Pause, Play } from '@lucide/vue'
 
@@ -16,28 +16,64 @@ const slides = [
   { src: '/images/home/road.webp', position: 'center 52%', label: '山路光轨' },
 ]
 
+const hero = useTemplateRef('hero')
+const orbit = useTemplateRef('orbit')
 const activeIndex = shallowRef(0)
-const paused = shallowRef(false)
+const paused = shallowRef(true)
 const hovered = shallowRef(false)
-const focused = shallowRef(false)
-let timer: ReturnType<typeof setInterval> | undefined
+const visible = shallowRef(false)
+const touch = shallowRef<PointerEvent>()
+let observer: IntersectionObserver
+let motion: MediaQueryList
+
+function followMotionPreference() {
+  paused.value = motion.matches
+}
+
+function advance(step = 1) {
+  activeIndex.value = (activeIndex.value + step + slides.length) % slides.length
+}
+
+function swipe(event: PointerEvent) {
+  if (touch.value?.pointerId !== event.pointerId) return
+  const dx = event.clientX - touch.value.clientX
+  const dy = event.clientY - touch.value.clientY
+  touch.value = undefined
+  if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.5)) advance(dx < 0 ? 1 : -1)
+}
+
+function moveSky(event: PointerEvent) {
+  if (event.pointerType !== 'mouse' || activeIndex.value || motion.matches || !orbit.value || !hero.value) return
+  const rect = hero.value.getBoundingClientRect()
+  const x = (event.clientX - rect.left) / rect.width - .5
+  const y = (event.clientY - rect.top) / rect.height - .5
+  orbit.value.style.translate = `${x * 24}px ${y * 14}px`
+}
+
+function leave() {
+  hovered.value = false
+  orbit.value?.style.removeProperty('translate')
+}
 
 onMounted(() => {
-  paused.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  timer = setInterval(() => {
-    if (!paused.value && !hovered.value && !focused.value) {
-      activeIndex.value = (activeIndex.value + 1) % slides.length
-    }
-  }, 5500)
+  motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  followMotionPreference()
+  motion.addEventListener('change', followMotionPreference)
+  observer = new IntersectionObserver(([entry]) => { visible.value = entry.isIntersecting })
+  if (hero.value) observer.observe(hero.value)
 })
 
-onUnmounted(() => clearInterval(timer))
+onUnmounted(() => {
+  motion.removeEventListener('change', followMotionPreference)
+  observer.disconnect()
+})
 </script>
 
 <template>
-  <section class="hero" aria-label="博客首页" aria-roledescription="轮播图"
-    @mouseenter="hovered = true" @mouseleave="hovered = false"
-    @focusin="focused = true" @focusout="focused = false">
+  <section ref="hero" class="hero" aria-label="博客首页" aria-roledescription="轮播图"
+    @pointerenter="hovered = $event.pointerType === 'mouse'" @pointermove="moveSky" @pointerleave="leave"
+    @pointerdown="touch = $event.pointerType === 'touch' && $event.isPrimary ? $event : undefined"
+    @pointerup="swipe" @pointercancel="touch = undefined">
     <div class="slides" aria-hidden="true">
       <img
         v-for="(slide, index) in slides"
@@ -51,20 +87,26 @@ onUnmounted(() => clearInterval(timer))
         alt=""
       />
     </div>
+    <div ref="orbit" class="orbit" :class="{ bright: activeIndex === 0 }" aria-hidden="true" />
 
     <div class="hero-content">
       <h1>{{ home.headline }}</h1>
       <p v-if="home.description">{{ home.description }}</p>
     </div>
 
-    <div class="carousel-controls" role="group" aria-label="切换背景图">
+    <div class="carousel-controls" role="group" aria-label="切换背景图"
+      :class="{ stopped: paused || hovered || !visible || touch }">
       <button v-for="(slide, index) in slides" :key="slide.src" type="button"
         class="dot" :aria-pressed="index === activeIndex" :aria-label="'切换到' + slide.label"
-        @click="activeIndex = index" />
+        @click="activeIndex = index">
+        <span class="track">
+          <span v-if="index === activeIndex" class="fill" @animationend="advance()" />
+        </span>
+      </button>
       <button type="button" class="playback" :aria-label="paused ? '恢复自动轮播' : '暂停自动轮播'"
-        @click="paused = !paused">
-        <Play v-if="paused" :size="14" aria-hidden="true" />
-        <Pause v-else :size="14" aria-hidden="true" />
+        @click="paused = !paused; hovered = false">
+        <Play v-if="paused" :size="13" fill="currentColor" aria-hidden="true" />
+        <Pause v-else :size="13" fill="currentColor" aria-hidden="true" />
       </button>
     </div>
   </section>
@@ -75,6 +117,7 @@ onUnmounted(() => clearInterval(timer))
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  touch-action: pan-y pinch-zoom;
   display: grid;
   place-items: center;
   text-align: center;
@@ -104,18 +147,34 @@ onUnmounted(() => clearInterval(timer))
   &::after {
     content: '';
     background:
-      radial-gradient(ellipse 50% 62% at center, rgb(4 8 18 / 44%), transparent),
-      linear-gradient(rgb(4 8 18 / 65%), rgb(4 8 18 / 25%) 56%, rgb(4 8 18 / 52%));
+      radial-gradient(ellipse 42% 50% at center, rgb(3 12 32 / 55%), transparent),
+      linear-gradient(rgb(2 8 23 / 64%), rgb(6 19 42 / 12%) 54%, rgb(2 9 24 / 54%));
   }
 }
 
+.orbit {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(104%, 820px);
+  height: 56%;
+  background: url('../../styles/orbit.svg') center / 100% 100% no-repeat,
+    radial-gradient(ellipse 45% 32% at 72% 35%, #207bff33, transparent);
+  transition: translate .65s ease-out, opacity .9s;
+  opacity: 0;
+  &.bright { opacity: 1; }
+}
+
 .hero-content {
-  text-shadow: 0 2px 18px rgb(0 0 0 / 40%);
+  text-shadow: 0 3px 24px rgb(0 8 30 / 55%);
   h1 {
     font-size: clamp(36px, 4.4vw, 58px);
     line-height: 1.2;
     font-weight: 650;
-    letter-spacing: -.04em;
+    letter-spacing: -.025em;
     text-wrap: balance;
   }
   p {
@@ -129,34 +188,47 @@ onUnmounted(() => clearInterval(timer))
 
 .carousel-controls {
   position: absolute;
-  bottom: 10px;
+  bottom: 14px;
   display: flex;
   align-items: center;
   button {
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 40px;
+    width: 38px;
+    height: 44px;
     color: #fff;
     border-radius: 8px;
   }
-  .dot::before {
-    content: '';
-    width: 6px;
-    height: 6px;
+  .track {
+    width: 23px;
+    height: 3px;
     border-radius: 4px;
-    background: rgb(255 255 255 / 52%);
-    transition: width .2s, background .2s;
+    background: #ffffff59;
+    overflow: hidden;
+    transition: width .24s, background .2s;
   }
-  .dot[aria-pressed=true]::before { width: 20px; background: #fff; }
-  .dot:hover::before { background: #fff; }
+  .dot:hover .track { background: #ffffffa6; }
+  .dot[aria-pressed=true] .track { width: 34px; background: #82c2ff88; }
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: white;
+    transform-origin: left;
+    animation: progress 5.5s linear both;
+  }
+  &.stopped .fill, &:has(.dot:focus-visible) .fill { animation-play-state: paused; }
+  .playback { margin-left: 4px; }
 }
+@keyframes progress { from { transform: scaleX(.16); } to { transform: scaleX(1); } }
 
 @media (max-width: 720px) {
   .hero { min-height: clamp(288px, 52svh, 480px); padding-block: calc(var(--bar) + 12px) 54px; }
+  .slides::after { background: linear-gradient(#020817b3, #03112855 30%, #020a1c88 56%, #02081755 75%, #020817b3); }
   .hero-content h1 { font-size: clamp(27px, 8.2vw, 38px); }
   .hero-content p { margin-top: 12px; font-size: 15px; }
-  .carousel-controls { bottom: 4px; }
+  .orbit { top: 14%; }
+  .carousel-controls { bottom: 6px; }
 }
 @media (pointer: coarse) {
   .carousel-controls button { width: 44px; height: 44px; }

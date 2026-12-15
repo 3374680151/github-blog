@@ -1,0 +1,47 @@
+@media (prefers-reduced-motion: no-preference) {
+  // 用按钮中心作圆心，同时切换整页颜色，避免单个控件滞后。
+  :root:active-view-transition * { transition: none !important; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) { animation: theme-in .48s cubic-bezier(.35,0,.2,1); }
+  @keyframes theme-in {
+    from { clip-path: circle(0 at var(--theme-origin)); }
+    to { clip-path: circle(142% at var(--theme-origin)); }
+  }
+
+  :where(button, summary, .pill, .tag, .direct) {
+    transition: scale .16s, color .16s, background-color .16s;
+  }
+  :where(button, summary, a) { -webkit-tap-highlight-color: transparent; }
+  :where(button:enabled:not(.zoom-image), summary, .pill, .tag, .direct):active {
+    scale: .96;
+    transition-duration: .07s;
+  }
+  .icon-btn:active, .save:active { scale: .88; }
+  .save[aria-pressed=true] svg, .reading-tools [aria-pressed=true].tool svg,
+  .code-bar .lucide-check, .end [aria-pressed=true] svg {
+    animation: confirm .32s ease-out;
+  }
+  @keyframes confirm {
+    0% { scale: .65; }
+    45% { scale: 1.23; }
+  }
+
+  .site-header :is(.panel, .dropdown), .catalog .options.expanded, :is(.subject, .branch) .sections,
+  dialog[open]:has(.query), .reader-sheet[open] { animation: reveal .2s cubic-bezier(.2,.75,.3,1); }
+  @keyframes reveal {
+    from { opacity: 0; translate: 0 -6px; }
+  }
+  dialog[open]::backdrop { animation: shade .2s ease-out; }
+  @keyframes shade { from { opacity: 0; } }
+
+  .branch svg, .reading-tools summary svg { transition: transform .18s; }
+  a .lucide-arrow-right { transition: translate .2s; }
+  a:is(:hover, :focus-visible) .lucide-arrow-right { translate: 3px; }
+  .home-body .topic .art { transition: transform .55s cubic-bezier(.2,.75,.3,1); }
+  .home-body .topic:is(:hover, :focus-visible) .art { transform: translateX(-4px) rotate(-12deg) scale(1.07); }
+  .home-body .topic:active .art { transform: scale(.94); transition-duration: .12s; }
+}
