@@ -1,13 +1,9 @@
-// 旧笔记直接以阶段开头，缺少上层的分类、手册名。在这里补足，不移动源文件。
+// 保留已发布的手册标识，兼容旧的「阶段/笔记」导入路径。
 export const rootCourse = {
   category: '云原生',
   title: 'Kubernetes 技术手册',
   id: 'k8s',
   description: '从 Docker 和 containerd 入门，学习 Kubernetes 集群搭建、项目上线、持续交付和日志收集。',
-  labels: new Map([
-    [1, '容器基础'], [2, '集群部署与管理'], [3, '项目部署实战'],
-    [4, 'Jenkins CI/CD'], [5, 'ELK 日志收集'],
-  ]),
 }
 
 export const tracks = [
@@ -46,21 +42,32 @@ export function compareName(a: string, b: string) {
 
 export function displayName(name: string) {
   return name.replace(numericPrefix, '').replace(/k8s/gi, 'K8s')
-    .replace(/docker/gi, 'Docker').replace(/cicd/gi, 'CI/CD').replace(/ELKStack/gi, 'ELK Stack')
+    .replace(/docker/gi, 'Docker').replace(/ci[-_]?cd/gi, 'CI/CD').replace(/ELKStack/gi, 'ELK Stack')
     .replace(/(?<=\w)\+(?=\w)/g, ' + ').replace(/\((Docker|containerd)\)$/i, '（$1）')
     .replace(/([a-zA-Z0-9])([\u4e00-\u9fff])/g, '$1 $2')
     .replace(/([\u4e00-\u9fff])([a-zA-Z0-9])/g, '$1 $2')
     .replace(/K8s(?=\d)/g, 'K8s ').replace(/\s+/g, ' ').trim() || name
 }
 
+// 文件夹用补零编号保证在 GitHub 和文件管理器中顺序一致，网页保留中文阶段名。
+function sectionName(name: string) {
+  if (!isStage(name)) return name
+  const number = orderOf(name)
+  const suffix = name.replace(stagePattern, '').replace(/^[\s·:：_-]+/, '').trim()
+  const ordinal = '零一二三四五六七八九十'[number] ?? number
+  return `第${ordinal}阶段` + (suffix ? ' · ' + displayName(suffix) : '')
+}
+
 export function classify(file: string, data: Record<string, unknown>) {
   const parts = file.replaceAll('\\', '/').replace(/^posts\//, '').split('/')
   const stem = parts.pop()!.replace(/\.md$/i, '')
   const dirs = parts.filter(part => !/^(笔记|文档|notes?|docs?)$/i.test(part))
+  // 「01-安装/README.md」「01-安装/安装.md」与「01-安装.md」共用标题和排序规则。
+  const leaf = dirs.at(-1)
   const isIndex = /^(index|readme)$/i.test(stem)
-  const original = isIndex ? dirs.at(-1) || stem : stem
-  // 导出的「课程名/笔记/课程名.md」只保留一个课程名。
-  if ((dirs.length > 2 || isStage(dirs[0] ?? '')) && dirs.at(-1) === stem && !isStage(stem)) dirs.pop()
+  const sameName = leaf && leaf.replace(numericPrefix, '') === stem.replace(numericPrefix, '')
+  const articleFolder = leaf && !isStage(leaf) && (isIndex || (sameName && dirs.length > 1))
+  const filename = articleFolder ? dirs.pop()! : stem
   const loose = isStage(dirs[0] ?? '')
   const top = loose ? '' : dirs.shift() || ''
   const track = tracks.find(item => item.id === top.toLowerCase() || item.name === top)
@@ -75,16 +82,12 @@ export function classify(file: string, data: Record<string, unknown>) {
   else if (folderBook) inferred = displayName(top)
   else if (dirs.length) inferred = displayName(dirs.shift()!)
   const series = data.series === false ? '' : String(data.series || '').trim() || inferred || (explicit ? defaultTitle : '')
-  const folders = series ? dirs : []
-  if (loose && series === rootCourse.title && /^[第零〇一二三四五六七八九十百两\d\s]+阶段$/.test(folders[0])) {
-    const label = rootCourse.labels.get(orderOf(folders[0]))
-    if (label) folders[0] += ' · ' + label
-  }
+  const folders = series ? dirs.map(sectionName) : []
   const topic = folders[0]?.replace(/^.+?阶段\s*[·:：_\s-]+/, '') || series || category
   const tags = Array.isArray(data.tags) ? data.tags : [data.tags]
   const labels = [...new Set(tags.map(tag => String(tag ?? '').trim()).filter(Boolean))]
   return {
-    filename: stem, fallbackTitle: displayName(original), category, series, folders,
+    filename, fallbackTitle: displayName(filename), category, series, folders,
     chapter: series ? explicit : 0,
     tags: labels.length ? labels : [topic],
   }

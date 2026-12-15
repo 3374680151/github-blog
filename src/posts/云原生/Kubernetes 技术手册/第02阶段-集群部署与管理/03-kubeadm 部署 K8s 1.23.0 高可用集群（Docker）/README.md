@@ -1,10 +1,14 @@
+---
+permalink: /posts/第二阶段/kubeadm部署k8s1.23.0高可用集群(docker)/笔记/kubeadm部署k8s1.23.0高可用集群(docker).html
+---
+
 # 第一章：K8S介绍及部署
 
 
 
 #### Kubernetes介绍
 
-![1677739343172](kubeadm部署k8s1.23.0高可用集群(docker).accets/1677739343172-1682841162231.png)
+![1677739343172](images/1677739343172-1682841162231.png)
 
 kubernetes（k8s）是2015年由Google公司基于Go语言编写的一款开源的容器集群编排系统，用于自动化容器的部署、扩缩容和管理；
 
@@ -267,7 +271,7 @@ Keepalived为haproxy提供vip（192.168.0.100）在二个haproxy实例之间提�
 
 
 
-![](kubeadm部署k8s1.23.0高可用集群(docker).accets/17523a485b9e77fef907090500c74a5.jpg)
+![](images/17523a485b9e77fef907090500c74a5.jpg)
 
 
 

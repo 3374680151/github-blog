@@ -1,3 +1,7 @@
+---
+permalink: /posts/第三阶段/笔记/k8s项目部署实战.html
+---
+
 # PHP项目部署
 
 #### 项目部署思路
@@ -621,10 +625,10 @@ kubectl get ing -n wordpress
 
 在windows中配置本地解析，访问wordpress：[web.wordpress.com]()
 
-| ![](k8s项目部署实战.accets/1687270223255.png) |
+| ![](images/1687270223255.png) |
 | --------------------------------------------- |
-| ![](k8s项目部署实战.accets/1687270271833.png) |
-| ![](k8s项目部署实战.accets/1687270299196.png) |
+| ![](images/1687270271833.png) |
+| ![](images/1687270299196.png) |
 
 提示，安装后的wordpress，下次进入登录页面需要在地址后边加上wp-login.php：http://web.wordpress.com/wp-login.php
 
@@ -1101,10 +1105,10 @@ kubectl get pod -n wordpress
 
 在windows中配置本地解析，访问wordpress：[web.wordpress.com]()
 
-| ![](k8s项目部署实战.accets/1687270223255.png) |
+| ![](images/1687270223255.png) |
 | --------------------------------------------- |
-| ![](k8s项目部署实战.accets/1687270271833.png) |
-| ![](k8s项目部署实战.accets/1687270299196.png) |
+| ![](images/1687270271833.png) |
+| ![](images/1687270299196.png) |
 
 提示，安装后的wordpress，下次进入登录页面需要在地址后边加上wp-login.php：http://web.wordpress.com/wp-login.php
 
@@ -1366,16 +1370,16 @@ kubectl get pod -n wordpress
 
 在windows中配置本地解析，访问wordpress：[web.wordpress.com]()
 
-| ![](k8s项目部署实战.accets/1687270223255.png) |
+| ![](images/1687270223255.png) |
 | --------------------------------------------- |
-| ![](k8s项目部署实战.accets/1687270271833.png) |
-| ![](k8s项目部署实战.accets/1687270299196.png) |
+| ![](images/1687270271833.png) |
+| ![](images/1687270299196.png) |
 
 提示，安装后的wordpress，下次进入登录页面需要在地址后边加上wp-login.php：http://web.wordpress.com/wp-login.php
 
 
 
-![](k8s项目部署实战.accets/1690016139756.png)
+![](images/1690016139756.png)
 
 
 
@@ -1643,10 +1647,10 @@ kubectl create -f zrlog-ingress.yml
 
 访问：http://web.zrlog.com
 
-| ![1687855900444](k8s项目部署实战.accets/1687855900444.png) |
+| ![1687855900444](images/1687855900444.png) |
 | ---------------------------------------------------------- |
-| ![1687855946109](k8s项目部署实战.accets/1687855946109.png) |
-| ![](k8s项目部署实战.accets/1663249185490.png)              |
+| ![1687855946109](images/1687855946109.png) |
+| ![](images/1663249185490.png)              |
 
 
 
@@ -1695,10 +1699,10 @@ docker run -id --name=zrlog -p 8080:8080 zrlog:v1.0
 
 访问zrlog：http://192.168.0.25:8080
 
-| ![](k8s项目部署实战.accets/1687855900444.png)              |
+| ![](images/1687855900444.png)              |
 | ---------------------------------------------------------- |
-| ![](k8s项目部署实战.accets/1687855946109.png)              |
-| ![1687856170712](k8s项目部署实战.accets/1687856170712.png) |
+| ![](images/1687855946109.png)              |
+| ![1687856170712](images/1687856170712.png) |
 
 
 
@@ -2091,7 +2095,7 @@ kubectl create -f ingress-syscmdb.yml
 
 访问项目：http://web.syscmdb (用户名：admin，密码：123456)
 
-![](k8s项目部署实战.accets/1688741874356.png)
+![](images/1688741874356.png)
 
 
 
@@ -2255,7 +2259,7 @@ docker run -id --name=ginchart -p 8322:8322 ginchart:v1.0
 
 访问：http://192.168.0.25:8322
 
-![](k8s项目部署实战.accets/1689659822651.png)
+![](images/1689659822651.png)
 
 
 
@@ -2366,7 +2370,7 @@ kubectl create -f deploy-ginchart.yml
 
 访问：http://web.ginchart.com
 
-![](k8s项目部署实战.accets/1689659822651.png)
+![](images/1689659822651.png)
 
 
 
@@ -2380,7 +2384,7 @@ kubectl create -f deploy-ginchart.yml
 
 
 
-![](k8s项目部署实战.accets/1689864887900.png)
+![](images/1689864887900.png)
 
 传统项目是一个进程包含了所有的业务功能，功能越多，项目就复杂。随着代码的增多，构建和部署的时间也会增加，每次功能的变更或Bug的修复，甚至添加一个简单的功能，都需要重新打包整个项目代码。某个功能出现问题可能影响整个应用。
 
@@ -2390,7 +2394,7 @@ kubectl create -f deploy-ginchart.yml
 
 
 
-![](k8s项目部署实战.accets/1690091193322.png)
+![](images/1690091193322.png)
 
 一个微服务只关注一个特定的业务功能，所以它业务清晰、代码量较少，易于维护，启动更快。 传统项目只要有修改，就得重新部署整个应用，微服务解决了这样的问题。一般来说，对某个微服务进行修改，只需要重新部署这个服务即可。 
 
@@ -2398,7 +2402,7 @@ kubectl create -f deploy-ginchart.yml
 
 主流微服务架构图：https://www.processon.com/view/5ec290195653bb6f2a18504e
 
-![](k8s项目部署实战.accets/1690292849747.png)
+![](images/1690292849747.png)
 
 1.通过接入层接收用户请求前端UI界面；
 
@@ -2514,7 +2518,7 @@ Spring Cloud Alibaba是什么？是阿里巴巴推出的微服务一站式开发
 
 先部署微服务治理层，比如：Nacos、sentinel、Skywalking等；在部署微服务层各个模块，最后接入前端UI； 
 
-![](k8s项目部署实战.accets/1690354501195.png)
+![](images/1690354501195.png)
 
 
 
@@ -2655,7 +2659,7 @@ INFO Nacos started successfully in stand alone mode. use external storage
 
 访问Nacos的web界面：http://IP:8848/nacos/，默认的用户名和密码是 nacos
 
-![](k8s项目部署实战.accets/1690439821192.png)
+![](images/1690439821192.png)
 
 
 
@@ -2704,7 +2708,7 @@ java							  //这是Java运行命令，用来启动一个Java程序
 
 访问Sentinel的web界面：http://IP:8718，默认的用户名和密码是 sentinel
 
-![](k8s项目部署实战.accets/1690441435755.png)
+![](images/1690441435755.png)
 
 在网站流量中，QPS 通常用来描述服务器每秒钟能够处理的请求或查询的数量。 
 
@@ -2718,7 +2722,7 @@ Skywalking作为链路追踪组件，它所采集的数据需要存储下来提�
 
 Skywalking自带了H2内存数据库作为存储，我们无需额外配置其他存储。
 
-![](k8s项目部署实战.accets/1691132224831.png)
+![](images/1691132224831.png)
 
 官方地址：https://skywalking.apache.org/
 
@@ -2752,7 +2756,7 @@ SkyWalking Web Application started successfully!
 
 访问skywalking的web界面：http://IP:8080
 
-![](k8s项目部署实战.accets/1690467347659.png)
+![](images/1690467347659.png)
 
 到此为止，微服务治理层组件部署完毕。
 
@@ -2910,7 +2914,7 @@ db.password.0=admin123456
 
 http://IP:8848/nacos/，默认的用户名和密码是 nacos
 
-![](k8s项目部署实战.accets/1690470499356.png)
+![](images/1690470499356.png)
 
 此时nacos已经获取到RuoYi-Cloud各个组件的配置文件，后续修改微服务的配置文件，在nacos中修改即可。
 
@@ -3092,7 +3096,7 @@ java -javaagent:./skywalking-agent/skywalking-agent.jar \
 
 在nacos的服务列表中可以查看到已经注册成功，后续网关就可以通过nacos获取到该服务的信息，来调用该服务
 
-![](k8s项目部署实战.accets/1690640961335.png)
+![](images/1690640961335.png)
 
 提示：可通过详情查看服务具体的信息。
 
@@ -3157,7 +3161,7 @@ java -javaagent:./skywalking-agent/skywalking-agent.jar \
 
 在nacos的服务列表中可以查看到已经注册成功
 
-![](k8s项目部署实战.accets/1690641916284.png)
+![](images/1690641916284.png)
 
 提示：可通过详情查看服务具体的信息。
 
@@ -3223,7 +3227,7 @@ java -javaagent:./skywalking-agent/skywalking-agent.jar \
 
 在nacos的服务列表中可以查看到已经注册成功
 
-![](k8s项目部署实战.accets/1690642461583.png)
+![](images/1690642461583.png)
 
 
 
@@ -3284,9 +3288,9 @@ java -javaagent:./skywalking-agent/skywalking-agent.jar \
 
 访问ruoyi-monitor的页面，用户名：ruoyi，密码123456：http://IP:9100
 
-| ![](k8s项目部署实战.accets/1690643070671.png) |
+| ![](images/1690643070671.png) |
 | --------------------------------------------- |
-| ![](k8s项目部署实战.accets/1690643103235.png) |
+| ![](images/1690643103235.png) |
 
 
 
@@ -3380,7 +3384,7 @@ server {
 
 访问测试http://web.ruoyi.com/（windows配置本地解析）用户名admin,密码admin123
 
-![](k8s项目部署实战.accets/1690694876455.png)
+![](images/1690694876455.png)
 
 
 
@@ -3449,7 +3453,7 @@ java -javaagent:./skywalking-agent/skywalking-agent.jar \
 
 登录ruoyi，输入一个不存在的用户来验证更新结果
 
-![](k8s项目部署实战.accets/1690715029555.png)
+![](images/1690715029555.png)
 
 
 
@@ -3627,7 +3631,7 @@ mysql> show tables;
 
 部署Nacos可参考官方提供的方案：https://github.com/nacos-group/nacos-k8s/tree/master/deploy/nacos
 
-![](k8s项目部署实战.accets/1691071119359.png)
+![](images/1691071119359.png)
 
 
 
@@ -3877,9 +3881,9 @@ nacos-ingress   <none>   web.nacos-demo.com   10.96.104.68   80
 
 配置本地解析，访问nacos：http://web.nacos-demo.com/nacos/，用户名/密码：nacos
 
-| ![](k8s项目部署实战.accets/1691125611581.png) |
+| ![](images/1691125611581.png) |
 | --------------------------------------------- |
-| ![](k8s项目部署实战.accets/1691125642052.png) |
+| ![](images/1691125642052.png) |
 
 
 
@@ -4013,13 +4017,13 @@ sentinel-server-5dfb86bfc5-bs62b   1/1     Running   0             2m35s
 
 配置本地解析，访问sentinel：http://web.sentinel-demo.com/，用户名/密码：sentinel
 
-![](k8s项目部署实战.accets/1691131641702.png)
+![](images/1691131641702.png)
 
 
 
 #### 微服务链路追踪Skywalking
 
-![](k8s项目部署实战.accets/1691132224831.png)
+![](images/1691132224831.png)
 
 
 
@@ -4194,7 +4198,7 @@ skywalking-ingress   <none>   web.skywalking-demo.com   10.96.104.68
 
 配置本地解析，访问skywalking：http://web.skywalking-demo.com
 
-![](k8s项目部署实战.accets/1691246881641.png)
+![](images/1691246881641.png)
 
 
 
@@ -4601,13 +4605,13 @@ kubectl logs ruoyi-system-8646469d-nn7f2 -n ruoyi-cloud
 
 在nacos中验证是否注册成功
 
-![](k8s项目部署实战.accets/1691478063132.png)
+![](images/1691478063132.png)
 
 
 
 在sentinel中查看是否监控到ruoyi-system信息
 
-![](k8s项目部署实战.accets/1691478280278.png)
+![](images/1691478280278.png)
 
 
 
@@ -4787,13 +4791,13 @@ kubectl logs ruoyi-auth-ddbd78896-r6mgn -n ruoyi-cloud
 
 在nacos中验证是否注册成功
 
-![](k8s项目部署实战.accets/1691505608761.png)
+![](images/1691505608761.png)
 
 
 
 在sentinel中查看是否监控到ruoyi-auth信息
 
-![](k8s项目部署实战.accets/1691505837084.png)
+![](images/1691505837084.png)
 
 
 
@@ -4991,19 +4995,19 @@ kubectl logs ruoyi-gateway-54b55d669b-pml8p -n ruoyi-cloud
 
 在nacos中验证是否注册成功
 
-![](k8s项目部署实战.accets/1691562133164.png)
+![](images/1691562133164.png)
 
 
 
 在sentinel中查看是否监控到ruoyi-gateway信息
 
-![](k8s项目部署实战.accets/1691562190382.png)
+![](images/1691562190382.png)
 
 
 
 在skywalking中查看是否追踪到个组件信息
 
-![](k8s项目部署实战.accets/1691562216654.png)
+![](images/1691562216654.png)
 
 
 
@@ -5206,9 +5210,9 @@ kubectl logs ruoyi-monitor-5766b9784f-c4tzx -n ruoyi-cloud
 
 配置本地解析后，访问：http://web.ruoyi-monitor.com
 
-| ![](k8s项目部署实战.accets/1691646100256.png) |
+| ![](images/1691646100256.png) |
 | --------------------------------------------- |
-| ![](k8s项目部署实战.accets/1691646188984.png) |
+| ![](images/1691646188984.png) |
 
 
 
@@ -5410,7 +5414,7 @@ skywalking-ui-7f7fbf5789-phpdt     1/1     Running
 
 配置本地解析后，访问：http://web.ruoyi.com
 
-| ![](k8s项目部署实战.accets/1691665951743.png) |
+| ![](images/1691665951743.png) |
 | --------------------------------------------- |
-| ![](k8s项目部署实战.accets/1691676970464.png) |
+| ![](images/1691676970464.png) |
 

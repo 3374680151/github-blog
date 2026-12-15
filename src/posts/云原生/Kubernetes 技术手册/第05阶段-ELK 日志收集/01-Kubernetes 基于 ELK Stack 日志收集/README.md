@@ -1,3 +1,7 @@
+---
+permalink: /posts/第五阶段/笔记/Kubernetes基于ELKStack日志收集.html
+---
+
 
 
 # k8s环境部署zookeeper集群
@@ -6,7 +10,7 @@
 
 使用filebeat 或logstash 直接将日志写入ES ，如果采集的日志节点数量过多，日志量较大，那么日志频繁被写入ES 可能会造成ES 出现连接超时、数据丢失等情况。因为ES 需要处理数据，存储数据，搜索数据，所以性能会变的很缓慢；
 
-![1703406125804](Kubernetes基于ELKStack日志收集.assets/1703406125804.png)
+![1703406125804](images/1703406125804.png)
 
 **解决方法：**
 
@@ -866,11 +870,11 @@ efak-85996b998b-bkpcx                     1/1     Running   0
 
 登录efak页面（win做好本地解析）：http://web.efak.com/
 
-| ![1703399802083](Kubernetes基于ELKStack日志收集.assets/1703399802083.png) |
+| ![1703399802083](images/1703399802083.png) |
 | ------------------------------------------------------------ |
-| ![1703400006809](Kubernetes基于ELKStack日志收集.assets/1703400006809.png) |
-| ![1703402144432](Kubernetes基于ELKStack日志收集.assets/1703402144432.png) |
-| ![1703402164168](Kubernetes基于ELKStack日志收集.assets/1703402164168.png) |
+| ![1703400006809](images/1703400006809.png) |
+| ![1703402144432](images/1703402144432.png) |
+| ![1703402164168](images/1703402164168.png) |
 
 提示：如果kafka的Pod删除重建，需要在删除efak的Pod让Pod重建，这样才能重新获取到kafka的信息。
 
@@ -1179,7 +1183,7 @@ roleRef:
 
 filebeat configMap自动发现参考地址：https://www.elastic.co/guide/en/beats/filebeat/current/configuration-autodiscover.html
 
-![1711863420841](Kubernetes基于ELKStack日志收集.assets/1711863420841.png)
+![1711863420841](images/1711863420841.png)
 
 
 
@@ -1896,13 +1900,13 @@ data:
 
 登录efak查看topic
 
-![1709194201987](Kubernetes基于ELKStack日志收集.assets/1709194201987.png)
+![1709194201987](images/1709194201987.png)
 
 
 
 提示：通过efak删除kafka的topic时，输入的Admin token名称为keadmin
 
-![1709193605604](Kubernetes基于ELKStack日志收集.assets/1709193605604.png)
+![1709193605604](images/1709193605604.png)
 
 
 
@@ -2021,7 +2025,7 @@ data:
 
 登录efak查看topic
 
-![1709196174866](Kubernetes基于ELKStack日志收集.assets/1709196174866.png)
+![1709196174866](images/1709196174866.png)
 
 
 
@@ -2270,14 +2274,14 @@ zookeeper-2                               1/1     Running
 
 通过 `Stack Management`  → `索引管理`  查看索引，并通过 `索引模式`   → `创建索引模式` 来匹配索引
 
-| ![1712127582554](Kubernetes基于ELKStack日志收集.assets/1712127582554.png) |
+| ![1712127582554](images/1712127582554.png) |
 | ------------------------------------------------------------ |
-| ![1712127744887](Kubernetes基于ELKStack日志收集.assets/1712127744887.png) |
-| ![1712127812480](Kubernetes基于ELKStack日志收集.assets/1712127812480.png) |
-| ![1712127867284](Kubernetes基于ELKStack日志收集.assets/1712127867284.png) |
-| ![1712127886965](Kubernetes基于ELKStack日志收集.assets/1712127886965.png) |
-| ![1712127925997](Kubernetes基于ELKStack日志收集.assets/1712127925997.png) |
-| ![1712127942664](Kubernetes基于ELKStack日志收集.assets/1712127942664.png) |
+| ![1712127744887](images/1712127744887.png) |
+| ![1712127812480](images/1712127812480.png) |
+| ![1712127867284](images/1712127867284.png) |
+| ![1712127886965](images/1712127886965.png) |
+| ![1712127925997](images/1712127925997.png) |
+| ![1712127942664](images/1712127942664.png) |
 
 
 
@@ -2285,10 +2289,10 @@ zookeeper-2                               1/1     Running
 
 > 提示：把 `可用字段` 添加到 `选定字段` 后需要点击左上角 `保存` ，后期通过 `打开` 可直接查看选定字段的数据（默认不会自动保存选定字段）
 
-| ![1712129012503](Kubernetes基于ELKStack日志收集.assets/1712129012503.png) |
+| ![1712129012503](images/1712129012503.png) |
 | ------------------------------------------------------------ |
-| ![1712129285728](Kubernetes基于ELKStack日志收集.assets/1712129285728.png) |
-| ![1712129383693](Kubernetes基于ELKStack日志收集.assets/1712129383693.png) |
+| ![1712129285728](images/1712129285728.png) |
+| ![1712129383693](images/1712129383693.png) |
 
 
 

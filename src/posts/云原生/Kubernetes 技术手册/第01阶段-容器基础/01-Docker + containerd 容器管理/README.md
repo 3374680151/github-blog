@@ -1,3 +1,7 @@
+---
+permalink: /posts/第一阶段/笔记/docker_containerd容器管理.html
+---
+
 ## 第一章：Docker快速入门
 
 
@@ -12,7 +16,7 @@ Docker的思想来源于集装箱，让容器与容器之间相互隔离，与�
 
 Docker官网：www.docker.com
 
-![](docker+containerd容器管理.accets/1652785195705.png)
+![](images/1652785195705.png)
 
 
 
@@ -706,7 +710,7 @@ docker使用Linux虚拟网络技术在宿主机虚拟一个名为docker0的虚�
 
 
 
-![](docker+containerd容器管理.accets/1684658526757.png)
+![](images/1684658526757.png)
 
 
 
@@ -730,7 +734,7 @@ docker inspect 容器名称
 
 Host最大的优势就是网络性能比较好，不需要进行NAT，可以直接使用宿主机的IP地址/端口与外界通信。
 
-![](docker+containerd容器管理.accets/1653383736098.png)
+![](images/1653383736098.png)
 
 **使用需求**：当容器需要与宿主机在同一网络，但又希望隔离容器的其他方面时，使用Host网络最佳。
 
@@ -758,7 +762,7 @@ docker inspect ngx_host
 
 这个模式指定新创建的容器和已经存在的一个容器共享一个网络，除了网络方面，其他的如文件系统、进程等还是隔离的
 
-![](docker+containerd容器管理.accets/1653384564160.png)
+![](images/1653384564160.png)
 
 
 
@@ -767,7 +771,7 @@ docker inspect ngx_host
 使用none模式，docker并不为容器进行任何网络配置，也就是说，这个容器没有网卡、IP、路由等信息，需要我们自己为容器添加网卡、配置IP等。
 
 
-![](docker+containerd容器管理.accets/1653384853580.png)
+![](images/1653384853580.png)
 
 
 
@@ -1020,7 +1024,7 @@ docker02重启服务
 
 最后我们可以通过浏览器访问consul服务：http://server_ip:8500/
 
-![](docker+containerd容器管理.accets/1653888604350.png)
+![](images/1653888604350.png)
 
 不同主机的docker已经添加到了一起。
 
@@ -1482,7 +1486,7 @@ docker pull 192.168.0.20/test/nginx:1.22.0
 
 k8s是今天容器编排领域的执行标准，而Docker从诞生为止在容器领域都扮演着举足轻重的地位，也都是k8s中默认的Container Runtime（容器运行时），而在2020年12月，k8s社区决定在k8s1.24版本中移除Dockershim 相关代码，这对于k8s和Docker来说都意义重大；
 
-![](docker+containerd容器管理.accets/1653552928074.png)
+![](images/1653552928074.png)
 
 如上图所示，CRI接口（Container Runtime Interface）是k8s在1.5版本中引入的新接口，为了方便k8s通过这个接口使用各种容器运行时（例如：docker、Containerd、CRI-O）；
 
