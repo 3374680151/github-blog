@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { RouteLink } from 'vuepress/client'
-import { ArrowRight, ArrowUpRight, BookOpen } from '@lucide/vue'
+import { ArrowRight, ArrowUpRight } from '@lucide/vue'
 import { bookLink, type Handbook } from '../../posts'
 import { topicsLink } from '../../data/topics'
 import type { Resume } from '../../composables/useLibrary'
-import TopicArt from '../TopicArt.vue'
 
 defineProps<{
   category: string
@@ -27,8 +26,7 @@ defineEmits<{ select: [name: string] }>()
       </div>
     </RouteLink>
     <RouteLink v-for="book in books" :key="book.id" :to="bookLink(book.id)" class="book" :style="{ '--tone': book.color }">
-      <TopicArt :icon="book.icon" />
-      <span><BookOpen :size="17" />{{ book.category }} · {{ book.chapters.length }} 章</span>
+      <span>{{ book.category }} · {{ book.chapters.length }} 章</span>
       <strong>{{ book.title }}</strong>
       <span>查看目录 <ArrowRight :size="15" /></span>
     </RouteLink>
@@ -58,15 +56,10 @@ progress { height: 5px; flex: 1; accent-color: var(--accent); }
   display: block; position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; padding: 22px;
   background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 5%, var(--panel)), color-mix(in srgb, var(--tone) 15%, var(--panel)));
   border: 1px solid color-mix(in srgb, var(--tone) 15%, var(--panel));
-  .art {
-    position: absolute; z-index: -1; width: 75%; height: auto; right: -11.5%; top: 50%; transform: translateY(-50%);
-    mask-image: linear-gradient(to right, transparent, #000 32%); background: transparent; transition: transform .2s;
-  }
   &:hover { border-color: var(--sun); }
-  &:hover .art { transform: translateY(-50%) scale(1.04); }
   span { gap: 7px; font-size: 13px; color: var(--muted); }
   span:last-child { color: var(--accent); font-weight: 550; }
-  strong { display: block; font-size: 21px; line-height: 1.38; font-weight: 660; letter-spacing: -.4px; margin: 14px 0 19px; width: 54%; text-wrap: balance; }
+  strong { display: block; font-size: 21px; line-height: 1.38; font-weight: 660; letter-spacing: -.4px; margin: 14px 0 19px; text-wrap: balance; }
 }
 section { margin-top: 12px; }
 h2 { justify-content: space-between; font-size: 17px; font-weight: 620; margin-bottom: 7px; }

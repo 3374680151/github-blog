@@ -8,8 +8,6 @@ import CategoryFilter from '../components/CategoryFilter.vue'
 import type { TopicGroup } from '../data/topics'
 import PageHeading from '../components/PageHeading.vue'
 import TopicArticles from '../components/TopicArticles.vue'
-import TopicArt from '../components/TopicArt.vue'
-import TrackIcon from '../components/TrackIcon.vue'
 
 const props = defineProps<{ groups: TopicGroup[] }>()
 const route = useRoute()
@@ -76,12 +74,7 @@ const summary = computed(() => {
   <section v-for="group in visible" :key="group.id" :id="group.id" class="direction-row"
     :style="{ '--tone': group.color }" :aria-label="group.category">
     <header class="overview">
-      <TopicArt :icon="group.icon" />
-      <h2>
-        <RouteLink :to="categoryLink(group.category)">
-          <TrackIcon :id="group.icon" :size="23" />{{ group.category }}
-        </RouteLink>
-      </h2>
+      <h2><RouteLink :to="categoryLink(group.category)">{{ group.category }}</RouteLink></h2>
       <p>{{ group.entries.length }} 个专题 · {{ group.count }} 篇</p>
       <RouteLink v-if="group.books.length" :to="group.books.length === 1 ? bookLink(group.books[0].id) : '/handbooks/'" class="series">{{ group.books.length === 1 ? '手册目录' : '全部手册' }} <ArrowRight :size="15" /></RouteLink>
     </header>
@@ -120,13 +113,9 @@ input::placeholder { color: var(--muted); }
   padding: 20px; min-height: 148px; border-radius: 14px;
   background: color-mix(in srgb, var(--tone) 7%, var(--paper));
 }
-.overview .art {
-  position: absolute; z-index: -1; width: 80%; height: auto; right: -19%; bottom: -8%;
-  background: none; mask-image: radial-gradient(ellipse closest-side, #000 70%, transparent);
-}
 h2 { font-size: 21px; line-height: 1.5; letter-spacing: -.02em; }
 h2 a { gap: 10px; width: fit-content; }
-h2 svg, .series, h3 svg, a:hover { color: var(--color); }
+.series, h3 svg, a:hover { color: var(--color); }
 .overview p { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .series { width: fit-content; margin-top: 16px; gap: 6px; font-size: 14px; font-weight: 540; }
 .series:hover, h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -140,7 +129,6 @@ h3 a { gap: 6px; min-height: 44px; width: fit-content; }
   .direction-row { grid-template-columns: 26% minmax(0, 1fr); gap: 3%; }
   .overview { padding: 16px; }
   .subject { grid-template-columns: 160px minmax(0, 1fr); gap: 10px; }
-  .overview .art { bottom: 0; }
 }
 @media(max-width: 910px) {
   .subject { display: block; }
@@ -156,16 +144,11 @@ h3 a { gap: 6px; min-height: 44px; width: fit-content; }
   .direction-row { display: block; border: 0; padding: 0; }
   .direction-row + .direction-row { margin-top: 20px; }
   .overview { position: relative; top: auto; display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 0; padding: 10px 16px; border-radius: 12px; }
-  .overview .art { width: 144px; right: 17%; bottom: -10px; opacity: .8; }
   h2 { font-size: 19px; }
   h2 a { gap: 7px; }
-  h2 svg { width: 20px; }
   .overview p { margin-top: 0; font-size: 12px; }
   .series { grid-column: 2; grid-row: 1 / 3; margin: 0; min-height: 44px; font-size: 13px; }
   .topics { margin: 8px 4px 0; }
   .subject + .subject { margin-top: 5px; }
-}
-@media(max-width: 540px) {
-  .overview .art { right: 19%; width: 130px; }
 }
 </style>

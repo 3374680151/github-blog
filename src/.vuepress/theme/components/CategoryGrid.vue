@@ -4,7 +4,6 @@ import { RouteLink } from 'vuepress/client'
 import { ArrowUpRight } from '@lucide/vue'
 import { directoryOf, type Post } from '../posts'
 import { topicsLink } from '../data/topics'
-import TrackIcon from './TrackIcon.vue'
 
 const props = defineProps<{ posts: Post[]; featured?: string[]; limit?: number }>()
 
@@ -15,7 +14,7 @@ const categories = computed(() => {
     const group = groups.find(item => item.category === name)
     if (!group) return []
     return [{
-      name, id: group.icon, color: group.color, count: group.count,
+      name, color: group.color, count: group.count,
       minutes: group.books.reduce((n, book) => n + book.minutes, 0) + group.articles.reduce((n, post) => n + post.minutes, 0),
       description: group.topics || group.books[0]?.title || group.articles[0]?.title,
     }]
@@ -70,12 +69,7 @@ const categories = computed(() => {
         </g>
       </svg>
 
-      <div class="icons">
-        <span class="icon-badge">
-          <TrackIcon :id="item.id" :size="22" />
-        </span>
-        <ArrowUpRight v-if="!limit" class="arrow" :size="18" aria-hidden="true" />
-      </div>
+      <ArrowUpRight v-if="!limit" class="arrow" :size="18" aria-hidden="true" />
 
       <div class="name">
         <span>{{ item.name }}</span>
@@ -128,24 +122,8 @@ const categories = computed(() => {
   mask-image: linear-gradient(120deg, transparent 5%, black 50%);
 }
 
-.icons {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.icon-badge {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  color: var(--color);
-  background: color-mix(in srgb, var(--tone) 14%, var(--panel));
-}
-
 .arrow {
+  align-self: flex-end;
   color: var(--muted);
   transition: color 0.18s;
 }
@@ -194,9 +172,6 @@ const categories = computed(() => {
     padding: 16px;
     border-radius: 14px;
   }
-  .icons {
-    margin-bottom: 12px;
-  }
   .art {
     width: 132px;
     opacity: 0.2;
@@ -209,7 +184,7 @@ const categories = computed(() => {
 
   .topic {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: 4px 16px;
     min-height: calc(var(--home-row) - 8px);
@@ -219,9 +194,6 @@ const categories = computed(() => {
     background: linear-gradient(110deg, var(--paper), color-mix(in srgb, var(--tone) 11%, var(--paper)));
     &:hover { border-color: color-mix(in srgb, var(--tone) 42%, var(--paper)); }
   }
-  .icons { grid-row: 1 / 3; margin: 0; }
-  .icon-badge { width: 26px; height: 26px; background: none; }
-  .icon-badge svg { width: 100%; height: 100%; }
   .name { font-size: 17px; line-height: 1.45; }
   .topic p {
     margin: 0;
@@ -243,7 +215,8 @@ const categories = computed(() => {
 
 @media (max-width: 960px) {
   .featured { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .featured .topic { padding: 12px; column-gap: 10px; }
+  .featured .topic { padding: 12px; }
+  .featured .topic:only-child { grid-column: 1 / -1; }
   .featured .art { width: 90px; opacity: .25; }
   .featured .name { font-size: 16px; }
 }
@@ -267,13 +240,12 @@ const categories = computed(() => {
       gap: 10px;
       min-height: 0;
     }
-    .icon-badge { width: 21px; height: 21px; }
     .name { font-size: 15px; gap: 1px 6px; }
     .topic p { display: none; }
     .art { width: 78px; bottom: -10px; opacity: .27; }
   }
 }
 @media (max-width: 560px) {
-  .featured .name { flex-direction: column; }
+  .featured .topic:not(:only-child) .name { flex-direction: column; }
 }
 </style>
