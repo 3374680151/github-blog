@@ -46,7 +46,13 @@ const visible = computed(() => groups.value.flatMap(group => {
       paths.add(post.path)
       return [{ post, section: hit === true ? undefined : hit }]
     })
-    return { id: book.id, title: book.title, items }
+    const folder = book.chapters[0].folders[0]
+    const parent = group.books.find(item => item.title === book.chapters[0].series)
+    const part = parent?.contents.children.find(item => item.title === folder)
+    const isPart = parent && part && part.count === book.chapters.length
+      && book.chapters.every(post => post.series === parent.title && post.folders[0] === folder)
+    const target = isPart ? bookLink(parent.id) + '#' + part.id : bookLink(book.id)
+    return { id: book.id, title: book.title, items, target, collection: isPart ? undefined : book.id }
   }).filter(entry => entry.items.length)
   return entries.length ? [{ ...group, entries, count: paths.size }] : []
 }))
@@ -77,14 +83,14 @@ const summary = computed(() => {
         </RouteLink>
       </h2>
       <p>{{ group.entries.length }} 个专题 · {{ group.count }} 篇</p>
-      <RouteLink v-if="group.books.length" to="/handbooks/" class="series">全部手册 <ArrowRight :size="15" /></RouteLink>
+      <RouteLink v-if="group.books.length" :to="group.books.length === 1 ? bookLink(group.books[0].id) : '/handbooks/'" class="series">{{ group.books.length === 1 ? '手册目录' : '全部手册' }} <ArrowRight :size="15" /></RouteLink>
     </header>
     <div class="topics">
       <div v-for="entry in group.entries" :key="entry.id" class="subject">
         <h3>
-          <RouteLink :to="bookLink(entry.id)">{{ entry.title }} <ArrowUpRight :size="15" /></RouteLink>
+          <RouteLink :to="entry.target">{{ entry.title }} <ArrowUpRight :size="15" /></RouteLink>
         </h3>
-        <TopicArticles :collection="entry.id" :items="entry.items" :searching="!!words.length" />
+        <TopicArticles :collection="entry.collection" :items="entry.items" :searching="!!words.length" />
       </div>
     </div>
   </section>

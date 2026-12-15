@@ -45,7 +45,8 @@ function revealAnchor() {
     if (!el) return
     const top = el.getBoundingClientRect().top
     const covered = el.closest('.manual-reader') && top >= 0 && top < parseFloat(getComputedStyle(el).scrollMarginTop) - 1
-    if (Math.abs(top) < 2 || covered) el.scrollIntoView()
+    const part = route.path === '/handbooks/' && route.hash.startsWith('#part-')
+    if (part || Math.abs(top) < 2 || covered) el.scrollIntoView()
   })
 }
 onMounted(() => {
@@ -63,7 +64,7 @@ watch(() => route.fullPath, () => {
 
 <template>
   <div id="top" />
-  <SiteHeader :groups="groups" :chapter="!!post?.chapter" :dark="dark" @search="searchOpen = true" @theme="toggleTheme" />
+  <SiteHeader :groups="groups" :chapter="!!post?.series" :dark="dark" @search="searchOpen = true" @theme="toggleTheme" />
   <main id="main" :class="[{ shell: page.path !== '/', reader: post }, page.frontmatter.pageClass]">
     <Home v-if="page.path === '/'" :posts="posts" />
     <Topics v-else-if="page.path === '/topics/'" :groups="groups" />

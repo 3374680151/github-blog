@@ -1,5 +1,6 @@
 import type { TopicGroup } from './topics'
-import { bookLink, readingLink, type Handbook, type Post } from '../posts'
+import { bookLink, buildTree, readingLink, searchText, type Branch, type Handbook, type Post } from '../posts'
+import { isStage, rootCourse } from './structure'
 
 const indexes = {
   series: { path: '/handbooks/', title: '技术手册', back: '全部手册' },
@@ -12,56 +13,34 @@ export type Manual = Handbook & {
   index: typeof indexes[keyof typeof indexes]
   code: string
   description: string
-  intro: string
+  unit: string
+  parts: Branch[]
 }
-
-const covers: Record<string, [string, string]> = {
-  ai: ['AI', '从工具调用、MCP 协议到知识库检索'],
-  cloud: ['CN', '容器网络、服务发现与健康检查'],
-  go: ['Go', '并发协作、超时控制与错误处理'],
-}
-
-const guides: Record<string, { title: string; intro: string }> = {
-  ai: {
-    title: 'AI Agent 开发实战指南',
-    intro: '模型如何调用一个真实的工具？从一次库存查询开始，先写一个本地函数，再用 MCP 描述它的输入和返回值，最后用三段短文检查 RAG 检索到了哪些证据。',
-  },
-  cloud: {
-    title: '从容器端口到服务就绪',
-    intro: '容器已经启动，请求为什么还到不了应用？沿着一次请求的路径，先看 Docker 怎样映射端口，再看 Kubernetes Service 如何选择 Pod，最后检查就绪探针何时允许流量进入。',
-  },
-  go: {
-    title: 'Go 并发与错误处理指南',
-    intro: '多个 goroutine 同时工作时，谁来关闭 channel？任务超时后如何停止？从这两个问题出发，沿着任务的生命周期，追踪一次失败如何传回调用方。',
-  },
-}
-
-export const manualTitle = (book: Manual) => guides[book.id]?.title ?? book.title
 
 export function manualsOf(groups: TopicGroup[]): Manual[] {
   return groups.flatMap(group => {
     const { category, color, icon } = group
     const manuals: Manual[] = []
-    function add(kind: Manual['kind'], id: string, title: string, chapters: Post[], cover?: [string, string]) {
-      const keywords = new Set(chapters.flatMap(post => post.tags).filter(tag => tag !== title && tag !== category))
-      const code = cover?.[0] ?? (title.match(/[a-z0-9]+/i)?.[0] ?? title).slice(0, 2).toUpperCase()
-      const description = cover?.[1] ?? ([...keywords].slice(0, 3).join(' · ') || chapters[0].title)
+    function add(kind: Manual['kind'], id: string, title: string, chapters: Post[], contents = buildTree(chapters, false)) {
+      const parts = contents.children
+      const unit = parts.every(part => isStage(part.title)) ? '阶段' : '分组'
+      const code = id === rootCourse.id ? 'K8s' : (title.match(/[a-z0-9]+/i)?.[0] ?? title).slice(0, 2).toUpperCase()
+      const labels = parts.length ? parts.map(part => part.title.split(' · ').at(-1)) : [...new Set(chapters.map(post => post.tags[0]))]
+      const summary = labels.filter(tag => tag && tag !== title && tag !== category).slice(0, 5).join(' · ')
+      const description = id === rootCourse.id ? rootCourse.description
+        : summary || chapters.slice(0, 3).map(post => post.shortTitle || post.title).join(' · ')
       manuals.push({
-        id, title, category, color, icon, chapters, kind, index: indexes[kind], code, description,
-        intro: guides[id]?.intro ?? (chapters.length === 1 && chapters[0].description ? chapters[0].description : description),
+        id, title, category, color, icon, chapters, kind, index: indexes[kind], code, description, unit, parts, contents,
         minutes: chapters.reduce((sum, post) => sum + post.minutes, 0),
       })
     }
-    for (const book of group.books) add('series', book.id, book.title, book.chapters, covers[book.id])
+    for (const book of group.books) add('series', book.id, book.title, book.chapters, book.contents)
     if (group.articles.length) add('articles', group.id + '-articles', category + '独立文章', group.articles)
-    for (const entry of group.entries) {
-      add('topic', 'topic-' + group.id + '-' + entry.tag, entry.title, entry.posts, entry.cover)
-    }
+    for (const entry of group.entries) add('topic', 'topic-' + group.id + '-' + entry.tag, entry.title, entry.posts)
     return manuals
   })
 }
 
-// 章节默认按原有专栏顺序阅读。从专题进入时，仅在链接中携带专题上下文，阅读记录仍按文章路径保存。
 export function chapterLink(book: Manual, post: Post, anchor = '') {
   return readingLink(post.path, book.kind === 'series' ? undefined : book.id, anchor)
 }
@@ -72,10 +51,23 @@ export function manualLink(book: Manual, q = '') {
 
 export function matchChapter(book: Manual, post: Post, words: string[]) {
   if (!words.length) return true
-  const text = [book.title, book.category, book.description, post.title, post.shortTitle, post.series, post.description, ...post.tags]
-    .join(' ').toLowerCase()
+  const text = book.title.toLowerCase() + ' ' + searchText(post)
   const missing = words.filter(word => !text.includes(word))
   if (!missing.length) return true
   return post.sections.flatMap(section => [section, ...section.children])
     .find(section => missing.every(word => section.title.toLowerCase().includes(word)))
+}
+
+// 不重排搜索结果，保留完整目录里的序号和锚点。
+export function chapterTree(book: Manual, words: string[] = []): Branch {
+  if (!words.length) return book.contents
+  function filter(node: Branch): Branch {
+    const children = node.children.map(filter).filter(child => child.count)
+    const rows = node.rows.flatMap(row => {
+      const hit = matchChapter(book, row.post, words)
+      return hit ? [{ ...row, section: hit === true ? undefined : hit }] : []
+    })
+    return { ...node, children, rows, count: children.reduce((sum, child) => sum + child.count, rows.length) }
+  }
+  return filter(book.contents)
 }

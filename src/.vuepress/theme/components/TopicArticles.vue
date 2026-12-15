@@ -7,7 +7,7 @@ import { formatDate, readingLink, type Heading, type Post } from '../posts'
 const props = defineProps<{
   items: { post: Post; section?: Heading }[]
   searching: boolean
-  collection: string
+  collection?: string
 }>()
 const expanded = shallowRef(false)
 const open = shallowRef('')
@@ -31,7 +31,7 @@ const rows = computed(() => expanded.value || props.searching ? props.items : pr
       <div v-if="open === post.path" class="sections">
         <div v-for="heading in post.sections" :key="heading.link">
           <RouteLink :to="readingLink(post.path, collection, heading.link)">{{ heading.title }}</RouteLink>
-          <RouteLink v-for="child in heading.children" :key="child.link" class="sub" :to="readingLink(post.path, collection, child.link)">
+          <RouteLink v-for="child in heading.children" :key="child.link" class="sub" :style="{ paddingLeft: (child.depth ?? 1) * 14 + 'px' }" :to="readingLink(post.path, collection, child.link)">
             {{ child.title }}
           </RouteLink>
         </div>

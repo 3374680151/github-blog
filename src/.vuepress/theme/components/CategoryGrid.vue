@@ -2,37 +2,24 @@
 import { computed } from 'vue'
 import { RouteLink } from 'vuepress/client'
 import { ArrowUpRight } from '@lucide/vue'
-import { categoriesOf, colorOf, trackOf, type Post } from '../posts'
+import { directoryOf, type Post } from '../posts'
 import { topicsLink } from '../data/topics'
 import TrackIcon from './TrackIcon.vue'
 
 const props = defineProps<{ posts: Post[]; featured?: string[]; limit?: number }>()
 
 const categories = computed(() => {
-  const groups = new Map<string, Post[]>()
-  for (const post of props.posts) {
-    const group = groups.get(post.category)
-    if (group) group.push(post)
-    else groups.set(post.category, [post])
-  }
-  const names = new Set([...(props.featured ?? []), ...categoriesOf(props.posts)])
-  return [...names]
-    .filter(name => groups.has(name))
-    .slice(0, props.limit)
-    .map(name => {
-      const group = groups.get(name)!
-      const track = trackOf(name)
-      const tags = [...new Set(group.flatMap(post => post.tags))].filter(tag => tag !== name)
-      const totalMinutes = group.reduce((sum, post) => sum + post.minutes, 0)
-      return {
-        name,
-        count: group.length,
-        minutes: totalMinutes,
-        id: track?.id ?? 'book',
-        color: colorOf(name),
-        description: track?.topics ?? (tags.slice(0, 3).join(' · ') || group[0].title),
-      }
-    })
+  const groups = directoryOf(props.posts)
+  const names = new Set([...(props.featured ?? []), ...groups.map(group => group.category)])
+  return [...names].flatMap(name => {
+    const group = groups.find(item => item.category === name)
+    if (!group) return []
+    return [{
+      name, id: group.icon, color: group.color, count: group.count,
+      minutes: group.books.reduce((n, book) => n + book.minutes, 0) + group.articles.reduce((n, post) => n + post.minutes, 0),
+      description: group.topics || group.books[0]?.title || group.articles[0]?.title,
+    }]
+  }).slice(0, props.limit)
 })
 </script>
 

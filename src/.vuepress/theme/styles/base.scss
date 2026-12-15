@@ -71,7 +71,7 @@ svg { flex-shrink: 0; }
 }
 .prose {
   font-size: 17px; line-height: 1.9; overflow-wrap: anywhere;
-  h1,h2,h3,h4 { line-height: 1.45; margin: 1.7em 0 .65em; scroll-margin-top: calc(var(--bar) + 22px); }
+  h1,h2,h3,h4,h5,h6 { line-height: 1.45; margin: 1.7em 0 .65em; scroll-margin-top: calc(var(--bar) + 22px); }
   h1 { font-size: 2em; margin-top: .8em; }
   h2 { font-size: 1.45em; }
   p, ul, ol, pre, blockquote, table { margin: 0 0 1.1em; }
@@ -117,7 +117,7 @@ svg { flex-shrink: 0; }
 main section[id] { scroll-margin-top: calc(var(--bar) + 16px); }
 html:has(dialog[open]) { overflow: hidden; }
 @media(max-width: 1060px) {
-  .reader .prose :is(h1,h2,h3,h4) { scroll-margin-top: calc(var(--bar) + 64px); }
+  .reader .prose :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: calc(var(--bar) + 64px); }
 }
 
 // 手册总览与章节使用同一套阅读配色，离开阅读页后恢复站点主题。

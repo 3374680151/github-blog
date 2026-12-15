@@ -24,7 +24,7 @@ const index = computed(() => series.value.findIndex(p => p.path === props.post.p
 const previous = computed(() => series.value[index.value - 1])
 const next = computed(() => series.value[index.value + 1])
 const done = computed(() => library.value.finished.includes(props.post.path))
-const title = computed(() => book.value.kind === 'series'
+const title = computed(() => book.value.kind === 'series' && !props.post.folders.length
   ? `第 ${index.value + 1} 章 · ${props.post.title}`
   : props.post.title)
 </script>

@@ -1,7 +1,9 @@
 import { computed } from 'vue'
 import { useRoutes } from 'vuepress/client'
+import { tracks, compareName, orderOf, rootCourse } from './data/structure'
+export { tracks }
 
-export interface Heading { title: string; link: string }
+export interface Heading { title: string; link: string; depth?: number }
 
 export interface Post {
   path: string
@@ -13,6 +15,8 @@ export interface Post {
   tags: string[]
   description: string
   sections: (Heading & { children: Heading[] })[]
+  filename: string
+  folders: string[]
   series: string
   chapter: number
 }
@@ -22,14 +26,26 @@ export function usePosts() {
   return computed(() => Object.values(routes.value)
     .map(route => route.meta.post as Post | undefined)
     .filter((post): post is Post => !!post)
-    .sort((a, b) => b.date.localeCompare(a.date) || a.path.localeCompare(b.path)))
+    .sort((a, b) => b.date.localeCompare(a.date) || compareChapters(a, b)))
 }
 
-export const tracks = [
-  { name: 'AI 工程', id: 'ai', color: '#8151de', topics: 'Agent · MCP · RAG', title: 'AI Agent 开发' },
-  { name: '云原生', id: 'cloud', color: '#216ad5', topics: 'Docker · Kubernetes', title: '云原生实战' },
-  { name: 'Go 编程', id: 'go', color: '#027f87', topics: '并发 · 超时 · 错误处理', title: 'Go 语言进阶' },
-]
+function fileOrder(post: Post) {
+  return post.chapter || (/^(index|readme)$/i.test(post.filename) ? 0 : orderOf(post.filename))
+}
+
+function compareChapters(a: Post, b: Post) {
+  for (let i = 0; i < Math.min(a.folders.length, b.folders.length); i++) {
+    const order = compareName(a.folders[i], b.folders[i])
+    if (order) return order
+  }
+  return a.folders.length - b.folders.length || fileOrder(a) - fileOrder(b)
+    || compareName(a.filename, b.filename) || compareName(a.path, b.path)
+}
+
+export function searchText(post: Post) {
+  return [post.title, post.shortTitle, post.category, post.series, ...post.folders, post.filename, post.description, ...post.tags]
+    .join(' ').toLowerCase()
+}
 
 export function categoriesOf(posts: Post[]) {
   const names = new Set(posts.map(post => post.category))
@@ -58,6 +74,42 @@ export const formatDate = (date: string) => date.replaceAll('-', '.')
 // 保留中文和字母，避免专栏名中的空格、标点破坏章节返回链接。
 const anchorPart = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, char => '_' + char.codePointAt(0) + '_')
 
+function bookId(category: string, title: string) {
+  if (category === rootCourse.category && title === rootCourse.title) return rootCourse.id
+  const track = trackOf(category)
+  if (title === (track?.title ?? category)) return track?.id ?? 'book-' + anchorPart(category)
+  return 'series-' + anchorPart(category) + '-' + anchorPart(title)
+}
+
+export interface ChapterRow { post: Post; number: number; section?: Heading }
+export interface Branch {
+  id: string
+  title: string
+  count: number
+  rows: ChapterRow[]
+  children: Branch[]
+}
+
+export function buildTree(chapters: Post[], grouped = true) {
+  const root: Branch = { id: 'part', title: '', count: chapters.length, rows: [], children: [] }
+  chapters.forEach((post, index) => {
+    let node = root
+    if (grouped) {
+      for (const title of post.folders) {
+        let child = node.children.find(item => item.title === title)
+        if (!child) {
+          child = { title, id: node.id + '-' + (node.children.length + 1), count: 0, rows: [], children: [] }
+          node.children.push(child)
+        }
+        child.count++
+        node = child
+      }
+    }
+    node.rows.push({ post, number: index + 1 })
+  })
+  return root
+}
+
 export function directoryOf(posts: Post[]) {
   const groups = categoriesOf(posts).map(category => ({
     category,
@@ -69,18 +121,17 @@ export function directoryOf(posts: Post[]) {
   const byCategory = new Map(groups.map(group => [group.category, group]))
   for (const post of posts) {
     const group = byCategory.get(post.category)!
-    if (!group.track?.topics && group.topics.size < 3) {
+    if (group.topics.size < 3) {
       for (const tag of post.tags) {
         if (tag !== post.category) group.topics.add(tag)
         if (group.topics.size === 3) break
       }
     }
-    if (!post.chapter) {
+    if (!post.series) {
       group.articles.push(post)
       continue
     }
-    // 兼容早期只标注 chapter 的文章。
-    const title = post.series || group.track?.title || post.category
+    const title = post.series
     const chapters = group.series.get(title) ?? []
     chapters.push(post)
     group.series.set(title, chapters)
@@ -90,23 +141,20 @@ export function directoryOf(posts: Post[]) {
     const icon = track?.id ?? 'book'
     const color = colorOf(category)
     const books = Array.from(series, ([title, chapters]) => {
-      chapters.sort((a, b) => a.chapter - b.chapter || a.path.localeCompare(b.path))
-      const id = title === (track?.title ?? category)
-        ? track?.id ?? 'book-' + category.replace(/\s+/g, '-')
-        : 'series-' + anchorPart(category) + '-' + anchorPart(title)
+      chapters.sort(compareChapters)
+      const id = bookId(category, title)
       return {
-        id, title, category, chapters, icon, color,
+        id, title, category, chapters, icon, color, contents: buildTree(chapters),
         minutes: chapters.reduce((total, post) => total + post.minutes, 0),
       }
     })
     return {
       id: 'category-' + anchorPart(category),
-      category, icon, color, books, articles, topics: track?.topics ?? [...topics].join(' · '),
+      category, icon, color, books, articles, topics: [...topics].join(' · '),
       count: books.reduce((sum, book) => sum + book.chapters.length, 0) + articles.length,
     }
   })
 }
 
-export const handbooksOf = (posts: Post[]) => directoryOf(posts).flatMap(group => group.books)
 export type DirectoryGroup = ReturnType<typeof directoryOf>[number]
 export type Handbook = DirectoryGroup['books'][number]

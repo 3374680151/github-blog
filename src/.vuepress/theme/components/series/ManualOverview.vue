@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouteLink } from 'vuepress/client'
 import { ArrowRight, X } from '@lucide/vue'
 import { bookLink } from '../../posts'
-import { chapterLink, manualTitle, matchChapter, type Manual } from '../../data/manuals'
+import { chapterLink, chapterTree, matchChapter, type Manual } from '../../data/manuals'
 import { useLibrary } from '../../composables/useLibrary'
 import ManualReader from './ManualReader.vue'
 import ChapterList from './ChapterList.vue'
@@ -32,18 +32,18 @@ const reading = computed(() => {
     label: !pending.length ? '重新阅读' : recent || pending.length < list.length ? '继续阅读' : '开始阅读',
   }
 })
+const tree = computed(() => chapterTree(props.book, props.words))
 const related = computed(() => props.manuals.filter(item => item.category === props.book.category && item.id !== props.book.id))
 const sections = computed(() => [
-  { title: props.book.kind === 'series' ? '章节目录' : '文章目录', link: '#chapters', children: [] },
+  { title: props.book.kind === 'series' ? '章节目录' : '文章目录', link: '#chapters', children: tree.value.children.map(item => ({ title: item.title, link: '#' + item.id })) },
   ...(related.value.length ? [{ title: '延伸阅读', link: '#further', children: [] }] : []),
 ])
 </script>
 
 <template>
-  <ManualReader :book="book" :title="manualTitle(book)" :sections="sections">
-    <p>{{ book.intro }}</p>
+  <ManualReader :book="book" :title="book.title" :sections="sections">
     <button v-if="words.length" class="clear" @click="$emit('clear')">搜索「{{ query }}」 · 显示全部 <X :size="14" /></button>
-    <ChapterList :book="book" :words="words" :title="sections[0].title" />
+    <ChapterList :book="book" :tree="tree" :title="sections[0].title" />
     <template v-if="related.length">
       <h2 id="further">延伸阅读</h2>
       <ul>

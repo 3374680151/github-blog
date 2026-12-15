@@ -13,7 +13,7 @@ defineProps<{ post: Post }>()
       <RouteLink class="category" :to="categoryLink(post.category)" :style="{ '--category': colorOf(post.category) }">
         {{ post.category }}
       </RouteLink>
-      <p v-if="post.description">{{ post.description }}</p>
+      <p v-if="post.description || post.series">{{ post.description || [post.series, ...post.folders].join(' / ') }}</p>
     </div>
   </article>
 </template>

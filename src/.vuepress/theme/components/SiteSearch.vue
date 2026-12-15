@@ -67,7 +67,7 @@ onMounted(() => dialog.value?.showModal())
         <RouteLink v-for="(result, i) in results" :id="'hit-' + i" :key="result.path" role="option"
           :aria-selected="selected === i" :to="result.path" @mousemove="selected = i" @click="dialog?.close()">
           <Hash v-if="result.section" :size="18" /><FileText v-else :size="18" />
-          <span>{{ result.title }}<small>{{ result.body ? '正文 · ' : '' }}{{ result.section ? result.post.title : result.post.category }}</small></span>
+          <span>{{ result.title }}<small>{{ result.body ? '正文 · ' : '' }}{{ result.section ? result.post.title : result.post.folders[0] || result.post.category }}</small></span>
           <CornerDownLeft v-if="i === selected" :size="16" /><ArrowUpRight v-else :size="16" />
         </RouteLink>
       </div>

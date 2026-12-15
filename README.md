@@ -2,89 +2,74 @@
 
 VuePress 2 + Vue 3 自定义主题。使用 Node.js 24。首次运行先执行 `npm ci`，然后执行 `npm run docs:dev`。
 
-## 发布文章和技术专栏
+## 添加笔记
 
-每篇文档保存为一个 Markdown 文件（`.md`），放在 [src/posts/](src/posts/) 里。把下方示例的两行 `---` 和中间的字段一起复制到文件开头，再写正文。专栏章节也会出现在「技术文章」中，同一篇文档只需存一份。
+日常只需要把 Markdown 和配图一起放到 `src/posts/`。从另一台电脑开始编辑前，先在项目目录执行 `git pull --ff-only origin main`。只添加文档时，不需要安装 Node.js。
 
-### 例一 · 在 AI 工程下新开一个「RAG 实战」专栏
+### 放在哪个文件夹
 
-新建 `src/posts/ai/rag/01-split.md`。第一章发布后，「技术手册」会自动出现「RAG 实战」，原来的「AI Agent 开发」仍是另一个专栏。
-
-```markdown
----
-title: 如何把长文档切成可检索的段落
-date: 2026-12-13
-category: AI 工程
-series: RAG 实战
-chapter: 1
-tags: [RAG, 文档切分, 知识库]
-description: 用一份 Markdown 文档比较按字数和按标题切分的效果。
----
-
-## 按标题切分
-
-在这里写正文。
-```
-
-写第二章时，新建 `src/posts/ai/rag/02-retrieval.md`，保留相同的 `category` 和 `series`，把 `chapter` 改为 `2`，再改标题、日期、标签、摘要和正文。专栏目录、阅读时长、上一章和下一章会自动更新。
-
-### 例二 · 写一篇独立文章
-
-新建 `src/posts/ai/token-cost.md`，省略 `series` 和 `chapter`。这篇文章可以按「AI 工程」分类和「Token」标签找到。独立文章不计入手册篇数。
-
-```markdown
----
-title: 怎样估算一次模型调用的成本
-date: 2026-12-13
-category: AI 工程
-tags: [Token, 成本估算]
-description: 按输入和输出用量分别计算调用成本。
----
-
-## 记录一次调用的用量
-
-在这里写正文。
-```
-
-### 怎么选分类、专栏和标签
-
-| 字段 | 填写方法 | 控制的位置 |
+| 目的 | 文件路径示例 | 发布后的效果 |
 | --- | --- | --- |
-| `category` | 每篇选一个技术方向，如 `AI 工程`、`云原生`、`Go 编程`。新方向直接写新名称，例如 `数据库`。 | 首页分类、技术文章筛选和分类页。只含独立文章的分类也会显示。 |
-| `series` | 一套按顺序阅读的教程共用一个名称，如 `RAG 实战`。 | 分类和专栏名都相同的章节归在一起。一个分类下可以有多套教程，每套都从 1 开始。 |
-| `chapter` | 每章填一个正整数，建议依次用 1、2、3，同一专栏内不要重复。 | 按数值从小到大排序，页面按排序后的顺序连续编号。缺失或无效时只作为独立文章发布。 |
-| `shortTitle` | 可选，填写简短章名，如 `Agent 工具调用`。 | 手册和专题目录优先显示短标题，正文和首页保留完整标题。 |
-| `tags` | 填多个便于搜索的关键词，例如 `[RAG, 向量检索]`。 | 供文章筛选和搜索使用，标签不会创建新专栏。 |
-| `date` | 用 `YYYY-MM-DD` 格式填写发布日期。 | 首页和文章列表按日期排序，专栏内按 `chapter` 排序。未来日期的文章也会发布。 |
+| 给现有手册加一篇 | `src/posts/第二阶段/笔记/节点排障.md` | 进入《Kubernetes 技术手册》第二阶段 |
+| 继续现有手册 | `src/posts/第六阶段-监控/笔记/01-Prometheus.md` | 自动增加第六阶段，首篇为 Prometheus |
+| 新建一本手册 | `src/posts/云原生/Docker 实战/第一阶段-入门/01-安装.md` | 在云原生下创建《Docker 实战》，按阶段分组 |
+| 手册不分阶段 | `src/posts/数据库/MySQL 入门/02-索引.md` | 在数据库下创建《MySQL 入门》，直接列出文章 |
+| 普通文章 | `src/posts/Linux/排查磁盘占用.md` | 放在 Linux 分类，不计入手册 |
+| 零散记录 | `src/posts/阅读清单.md` | 放在随笔分类 |
 
-分类和专栏名要保持一致，例如 `AI工程` 和 `AI 工程` 会被分成两类。兼容旧文档时，只写 `chapter` 会进入该分类的默认专栏。内置分类的默认专栏见下表，新分类默认以分类名作为专栏名。
+常规路径为 `src/posts/分类/手册名/分组/子分组/文章.md`。手册名以下可以有任意层文件夹。不同分类的同名手册分开显示。目录中的 `笔记`、`文档`、`notes`、`docs` 会被跳过，导出的同名末级文件夹也会合并。图片目录 `*.assets`、`*.accets`、`assets`、`images` 不生成文章。
 
-| 现有分类 | 默认专栏 | 参考文档 | 当前可续写 |
-| --- | --- | --- | --- |
-| AI 工程 | AI Agent 开发 | [工具调用](src/posts/ai/function-calling.md) | 第 4 章 |
-| 云原生 | 云原生实战 | [Docker 端口映射](src/posts/cloud/ports.md) | 第 4 章 |
-| Go 编程 | Go 语言进阶 | [Go 并发](src/posts/go/channels.md) | 第 4 章 |
+**现有 K8s 笔记沿用原路径。** 直接放在 `src/posts/` 下的「第一阶段」「第二阶段」等默认归入云原生的《Kubernetes 技术手册》。前五个阶段的显示名在 [structure.ts](src/.vuepress/theme/data/structure.ts) 的 `rootCourse` 中统一配置。新阶段直接在文件夹名里写上主题，例如 `第六阶段-监控`。其他课程建议从「分类 / 手册名」开始，避免与 K8s 阶段合并。
 
-### 文章如何展示
+### 怎么写正文
 
-- **分类**和首页的**全部分类**进入 `/topics/`，按技术方向展示专题、文章和小节。首页分类卡片直达该方向。
-- **技术手册**（`/handbooks/`）直接列出全部手册和每本的文章数。可搜索手册、章节或小节。点击手册先看目录，点击章节再打开正文。
-- **系列手册**按 `series` 分组，按 `chapter` 排序。新增章节后篇数自动更新。目录里点章节右侧的箭头可查看小节。标签专题保留在**分类**页。
-- **总览和正文**共用阅读布局。左侧切换总览与章节，右侧「本文目录」定位本页小节。手机上点顶部「章节目录」或「文章目录」切换文章，点标题下的「本文目录」查看小节。专题文章链接通过 `?collection=` 保留翻页范围，收藏、已读和排版设置仍按原文章路径保存在当前浏览器。
-- **技术文章**（`/categories/`）按发布日期排列，可组合筛选分类、标签、收藏和阅读状态。点标题或配图进入正文。筛选、排序和列表样式都会写入网址，浏览器后退可以恢复筛选。
-- **文章归档**（`/archives/`）按年、月分组，可以折叠月份或按分类缩小范围。
-- **全站搜索**支持标题、摘要、专栏、标签、正文及代码。搜索框可以输入多个以空格分隔的词，如 `Go senders.Wait`。点击命中的小节可直接跳转。正文索引在构建时生成，首次输入搜索词才加载。
+普通 Markdown 就能发布。只有一个置顶一级标题时用它做文章标题。多章合在同一个文件、一级标题是「第一章」或没有一级标题时使用文件名。正文标题自动生成可跳转的小节目录，代码块里的注释不会成为标题。
 
-### 维护专题
+```markdown
+# 安装 Prometheus
 
-在 [data/topics.ts](src/.vuepress/theme/data/topics.ts) 的 `topics` 中配置专题。比如「云原生」下的「Kubernetes 实战」对应 `Kubernetes` 标签。专题卡的 `cover` 依次填写书脊缩写和简介。系列手册封面在 [data/manuals.ts](src/.vuepress/theme/data/manuals.ts) 的 `covers` 中配置，总览标题和导读在同一文件的 `guides` 中配置。省略时按标题和标签生成。没有匹配项时按首个标签创建专题，无标签的文章列入「未标记文章」。没有文章的专题自动隐藏。
+## 环境准备
 
-### 目录显示和发布
+这里写正文。
 
-- 推荐按 `src/posts/分类目录/专栏目录/文件名.md` 整理，目录名只用于管理文件和生成网址。移动或重命名已发布的文件会改变网址，旧链接和浏览器中的阅读记录不会自动迁移。
-- 手册按章节排序，专题和独立文章按发布时间从新到旧排列。
-- 二级标题（`##`）生成小节，三级标题（`###`）生成下一级目录。可以逐篇展开，也可以选择「展开全部小节」。搜索小节标题会自动显示命中的文章目录。代码块写明语言可以高亮。Word、PDF 正文需先转成 Markdown，直接放入目录不会自动生成文章。
-- 执行 `npm run docs:dev` 在本地预览「技术手册」和「技术文章」，确认后把新增文档和图片提交并推送到 `main`，现有 GitHub Actions 工作流会构建和发布。
+![安装结果](01-Prometheus.assets/result.png)
+```
+
+图片路径相对于这篇 Markdown，配图目录要一起提交，文件名大小写要一致。目录和文件名保留不动，原来的文章网址、收藏和阅读位置就能继续使用。
+
+### 可选的文档设置
+
+需要覆盖自动识别时，在文件最上面加两行 `---`，中间只填需要的字段。
+
+```yaml
+---
+title: 使用 Prometheus 采集指标
+shortTitle: 采集指标
+category: 云原生
+series: Kubernetes 技术手册
+chapter: 2
+tags: [监控, Prometheus]
+date: 2026-12-15
+description: 从目标配置到查询采集结果。
+---
+```
+
+- `title` 覆盖文章标题，`shortTitle` 只缩短目录里的标题。
+- `category` 和 `series` 覆盖分类、手册名。写 `series: false` 可将深层目录中的单篇笔记作为普通文章。兼容旧文档只写 `chapter` 时使用该分类默认手册的规则。
+- 同一本手册先按文件夹排序，每层先列出直接放在该层的文章，再列子目录。中文阶段号和数字序号按数值排序，文件名建议用 `01-安装.md`、`02-配置.md`。同组内 `chapter` 正整数优先作为排序号。目录序号和上下篇按照最终顺序连续生成。
+- `tags` 的第一个值决定分类页的主专题，其余用于搜索和文章筛选。未填时依次取首层分组、手册名、分类。标签不会单独生成一本手册。
+- `date` 支持 `YYYY-MM-DD`。没有日期时优先使用文件名或路径里的日期，再看该路径首次提交的日期。新文件尚无提交记录时使用文件修改日期。
+- 文章列表按发布时间排序。手册页先显示全部手册和篇数，点击书名查看目录，点击篇名才进入正文。手册搜索支持手册名、文件名、阶段名和小节标题，全站搜索还会查找正文及代码。
+
+### 发布
+
+```bash
+git add -- src/posts
+git commit -m "新增学习笔记"
+git push origin main
+```
+
+在 [GitHub Actions](https://github.com/3374680151/github-blog/actions/workflows/deploy-docs.yml) 确认最新提交部署成功后，打开[技术手册](https://3374680151.github.io/github-blog/handbooks/)或[技术文章](https://3374680151.github.io/github-blog/categories/)检查。
 
 ## 单独设置一篇文档
 
@@ -105,8 +90,8 @@ reader:
 | 选项 | 作用 |
 | --- | --- |
 | `layout: standard` | 默认布局。左侧为手册或专题目录，右侧为本页目录。 |
-| `layout: wide` | 正文最大宽度由 840px 增至 970px，左栏收进正文上方的目录按钮，保留右栏。见 [Go 并发示例](src/posts/go/channels.md)。 |
-| `layout: focus` | 正文居中，章节目录收进顶部工具栏，本文目录在标题下方展开。见 [RAG 入门](src/posts/ai/retrieval.md)。 |
+| `layout: wide` | 正文最大宽度由 840px 增至 970px，左栏收进正文上方的目录按钮，保留右栏。 |
+| `layout: focus` | 正文居中，章节目录收进顶部工具栏，本文目录在标题下方展开。 |
 | `font`、`wrap` | 字号为 15 至 21 的整数，代码自动换行用 `true` 或 `false`。初始为 17 和关闭，已有浏览器沿用原来的偏好，文档中明确指定的值优先。 |
 | `sidebar`、`outline` | 分别控制左侧阅读目录和本页目录。设为 `false` 可单独隐藏。没有小节时隐藏本页目录。 |
 | `summary`、`meta` | 分别控制摘要和作者、日期、预计阅读时间及复制链接。隐藏只影响正文页，列表和搜索仍能使用这些信息。 |
@@ -132,7 +117,7 @@ main.go-example .prose h2 {
 | 首页 | `src/README.md` 的标题、介绍和可选的 `featuredCategories` | `layouts/Home.vue`、`components/home/`、`components/PostCard.vue`、`components/CategoryGrid.vue` |
 | 全部分类 | `src/topics/README.md` 和文章的 `category` | `layouts/Topics.vue`、`components/CategoryFilter.vue`、`data/topics.ts` |
 | 技术文章 | `src/categories/README.md` 和文章分类、标签 | `layouts/Categories.vue`、`components/catalog/`、`composables/useCatalog.ts` |
-| 技术手册 | `src/handbooks/README.md`、文章的 `category`、`series`、`chapter` | `layouts/Handbooks.vue`、`components/series/` |
+| 技术手册 | `src/handbooks/README.md`、`src/posts/` 目录层级和可选的文章设置 | `data/structure.ts`、`posts.ts`、`layouts/Handbooks.vue`、`components/series/` |
 | 文章详情 | `src/posts/**/*.md` 的 `reader` 与正文 | `layouts/Article.vue`、`components/ReadingTools.vue`、`components/BookNav.vue`、`components/ReadingOutline.vue` |
 | 技术雷达 | `src/radar/README.md` 与 `data/workbench.ts` 的 `radarNotes` | `layouts/Radar.vue` |
 | 工具箱 | `src/tools/README.md` 与 `data/workbench.ts` 的 `devTools`、`devResources` | `layouts/Tools.vue`、`components/ToolEditor.vue` |
@@ -140,7 +125,7 @@ main.go-example .prose h2 {
 | 关于我 | `src/about/README.md` | `layouts/About.vue` |
 | 404 | 提示和返回链接 | `layouts/NotFound.vue` |
 
-首页展示最多 6 个分类和最近的 3 篇文章。要让某些分类排在前面，可在 `src/README.md` 顶部加入 `featuredCategories: [Go 编程, AI 工程]`。新分类会自动使用文章标签作为简介，也可以在 `posts.ts` 的 `tracks` 中通过 `topics` 指定简介。点击首页分类卡片可查看对应方向的专题和文章，点击最近更新里的分类名可查看该分类的文章。
+首页展示最多 6 个分类和最近的 3 篇文章。要让某些分类排在前面，可在 `src/README.md` 顶部加入 `featuredCategories: [Go 编程, AI 工程]`。新分类会自动使用文章标签作为简介。点击首页分类卡片可查看对应方向的专题和文章，点击最近更新里的分类名可查看该分类的文章。
 
 首页照片来自 [Unsplash](https://unsplash.com/license)，按 WebP 格式保存在站内。首屏使用 NASA 的[地球夜景](https://unsplash.com/photos/Q1p7bh3SHj8)。其余三张轮播图分别是 Yifu Wu 的[射电望远镜](https://unsplash.com/photos/L3gq2u2H6Us)、Andreas Kind 的[山间云海](https://unsplash.com/photos/bUhzlj3gGso) 和 Venti Views 的[山路光轨](https://unsplash.com/photos/L0mccHawr6M)。
 

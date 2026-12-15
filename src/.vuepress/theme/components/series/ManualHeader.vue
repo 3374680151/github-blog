@@ -32,10 +32,11 @@ async function share() {
       <RouteLink v-if="post" :to="bookLink(book.id)">{{ book.title }}</RouteLink>
       <span v-else aria-current="page">{{ book.title }}</span>
     </nav>
-    <div class="eyebrow">{{ site.title }} {{ book.kind === 'series' ? 'Handbook' : 'Articles' }}</div>
+    <div class="eyebrow">{{ book.kind === 'series' && post?.folders.length ? post.folders.join(' / ') : book.category }}</div>
     <h1>{{ title }}</h1>
     <div v-if="meta" class="byline">
       <RouteLink to="/about/" class="author"><span aria-hidden="true">{{ site.title[0] }}</span>{{ site.title }}</RouteLink>
+      <span v-if="!post && book.parts.length">{{ book.parts.length }} 个{{ book.unit }}</span>
       <time v-if="post?.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
       <span>{{ post ? '约' : '共约' }} {{ post?.minutes ?? book.minutes }} 分钟</span>
       <button @click="share">
@@ -54,7 +55,7 @@ nav, .byline, .author, button { display: flex; align-items: center; }
 nav, .byline { gap: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
 nav > span:not([aria-current]) { opacity: .58; }
 a:hover, button:hover { color: var(--accent); }
-.eyebrow { color: var(--accent); margin: 41px 0 19px; letter-spacing: 1.6px; }
+.eyebrow { font: inherit; font-size: 13px; font-weight: 550; text-transform: none; color: var(--accent); margin: 24px 0 10px; letter-spacing: .035em; }
 h1 { font-size: clamp(28px, 2.3vw, 35px); line-height: 1.4; letter-spacing: -.035em; text-wrap: balance; }
 .byline { margin-top: 22px; gap: 8px 18px; }
 .author { font-weight: 600; gap: 10px; color: var(--ink); }

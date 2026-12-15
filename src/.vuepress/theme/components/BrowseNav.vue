@@ -17,7 +17,7 @@ let timer: ReturnType<typeof setTimeout>
 
 const sections = computed(() => props.groups.map(group => ({
   group,
-  items: group.entries.filter(entry => entry.to),
+  items: group.entries.filter(entry => entry.tag !== group.category),
   to: categoryLink(group.category),
 })))
 
@@ -90,7 +90,7 @@ onUnmounted(() => clearTimeout(timer))
             :aria-current="route.fullPath === to ? 'page' : undefined" @click="show()">{{ group.category }}</RouteLink>
           <RouteLink v-for="item in items" :key="item.to" :to="item.to"
             :aria-current="route.fullPath === item.to ? 'page' : undefined" @click="show()">
-            {{ item.tag }}
+            {{ item.tag }}<small>{{ item.posts.length }}</small>
           </RouteLink>
         </div>
       </div>
@@ -118,7 +118,7 @@ onUnmounted(() => clearTimeout(timer))
 .trigger svg { transition: transform .16s; }
 .trigger[aria-expanded=true] svg { transform: rotate(180deg); }
 .panel {
-  position: absolute; top: calc(100% + 5px); left: -14px; width: 200px; padding: 5px 0;
+  position: absolute; top: calc(100% + 5px); left: -14px; width: 216px; padding: 5px 0;
   max-height: min(470px, 100dvh - var(--bar) - 18px); overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
   border-radius: 5px; box-shadow: 0 4px 14px #0a1d3b17;
@@ -128,15 +128,14 @@ onUnmounted(() => clearTimeout(timer))
     &[aria-current] { color: var(--accent); font-weight: 600; }
     &:hover, &:focus-visible { background: var(--tint); color: var(--accent); outline-offset: -2px; }
   }
-  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-block: 3px; }
-  .choices a { min-height: 31px; padding: 4px 10px 4px 26px; }
+  .choices { border-top: 1px solid var(--line); padding-block: 3px; }
+  .choices a { min-height: 32px; padding: 4px 14px 4px 26px; gap: 8px; }
+  small { margin-left: auto; color: var(--muted); font-size: 12px; }
   .choices .category-link { padding-left: 13px; gap: 7px; font-weight: 600; }
   .category-link::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); flex: none; }
-  .choices .category-link { grid-column: 1 / -1; }
-  .choices a:nth-child(odd):not(.category-link) { padding-left: 5px; }
 }
 .browse:not(.mobile) .item:has(.panel)::before {
-  position: absolute; content: ''; top: 100%; height: 6px; left: -14px; width: 200px;
+  position: absolute; content: ''; top: 100%; height: 6px; left: -14px; width: 216px;
 }
 .mobile {
   display: block;
@@ -148,9 +147,8 @@ onUnmounted(() => clearTimeout(timer))
     position: static; width: 100%; max-height: none; overflow: visible;
     padding: 0; border: none; border-radius: 6px; box-shadow: none; background: var(--tint);
     .choices { padding: 0; }
-    .choices .category-link { grid-column: auto; }
-    .choices .category-link:last-child { grid-column: 1 / -1; }
-    .choices a, .choices .category-link, .all { min-height: 44px; padding-inline: 10px; }
+    .choices a, .choices .category-link, .all { min-height: 44px; padding-inline: 12px; }
+    .choices a:not(.category-link) { padding-left: 25px; }
     a:active { background: var(--selected); }
   }
 }

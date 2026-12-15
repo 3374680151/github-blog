@@ -57,8 +57,8 @@ function search(event: Event) {
           :value="query" @input="search" @compositionend="search" />
       </label>
     </PageHeading>
-    <section v-if="visible.length" aria-label="全部手册" class="grid">
-      <ManualCard v-for="item in visible" :key="item.id" :book="item" :query="query.trim()" />
+    <section v-if="visible.length" aria-label="全部手册" class="grid" :class="{ single: books.length === 1 && !words.length }">
+      <ManualCard v-for="item in visible" :key="item.id" :book="item" :query="query.trim()" :preview="books.length === 1 && !words.length" />
     </section>
     <div v-else role="status" class="empty">
       <SearchX :size="25" />{{ books.length ? '没有找到匹配的手册' : '还没有发布手册' }}
@@ -76,6 +76,7 @@ label:focus-within { outline: 2px solid var(--sun); }
 input { width: 100%; min-width: 0; color: var(--ink); outline: none; background: none; border: none; }
 input::placeholder { color: var(--muted); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid.single { grid-template-columns: minmax(0, 1fr); }
 .empty { display: grid; justify-items: center; gap: 12px; color: var(--muted); padding: 64px 0; }
 .empty button { min-height: 44px; color: var(--accent); }
 @media(max-width: 1050px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
