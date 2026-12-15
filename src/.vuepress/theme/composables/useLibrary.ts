@@ -1,0 +1,59 @@
+import { onMounted, shallowRef } from 'vue'
+import { withBase } from 'vuepress/client'
+import { readingLink, type Post, type Heading } from '../posts'
+import type { ReadingPreferences } from './useArticleSettings'
+
+export type Resume = { post: Post; section?: Heading; to: string }
+
+type Library = {
+  saved: string[]
+  finished: string[]
+  last: { path: string; anchor: string; collection?: string }[]
+  font: number
+  wrap: boolean
+  articles: Record<string, Partial<ReadingPreferences> | undefined>
+}
+
+const key = 'codeseed:reader:' + withBase('/')
+const library = shallowRef<Library>({ saved: [], finished: [], last: [], font: 17, wrap: false, articles: {} })
+let initialized = false
+
+function update(changes: Partial<Library>) {
+  library.value = { ...library.value, ...changes }
+  try { localStorage.setItem(key, JSON.stringify(library.value)) } catch { /* 无存储权限时保留本次会话的设置 */ }
+}
+
+function toggle(field: 'saved' | 'finished', path: string) {
+  const paths = library.value[field]
+  update({ [field]: paths.includes(path) ? paths.filter(item => item !== path) : [path, ...paths] })
+}
+
+function remember(path: string, anchor: string, collection?: string) {
+  const last = library.value.last
+  if (last[0]?.path === path && last[0]?.anchor === anchor && last[0]?.collection === collection) return
+  update({ last: [{ path, anchor, collection }, ...last.filter(item => item.path !== path)].slice(0, 50) })
+}
+
+function resume(posts: Post[]): Resume | undefined {
+  for (const item of library.value.last) {
+    const post = posts.find(post => post.path === item.path)
+    if (post && !library.value.finished.includes(item.path)) {
+      const section = post.sections.flatMap(section => [section, ...section.children]).find(section => section.link === item.anchor)
+      return { post, section, to: readingLink(item.path, item.collection, section?.link) }
+    }
+  }
+}
+
+export function useLibrary() {
+  onMounted(() => {
+    if (initialized) return
+    initialized = true
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || 'null')
+      if (value && ['saved', 'finished', 'last'].every(field => Array.isArray(value[field]))) {
+        library.value = { ...library.value, ...value }
+      }
+    } catch { /* 损坏的记录不影响页面阅读 */ }
+  })
+  return { library, update, toggle, remember, resume }
+}
