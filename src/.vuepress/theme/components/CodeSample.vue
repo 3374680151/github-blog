@@ -44,15 +44,21 @@ onUnmounted(() => clearTimeout(timer))
 </template>
 
 <style scoped lang="scss">
-.code-sample { min-width: 0; margin: 1.3em 0; border-radius: 12px; overflow: hidden; background: #101827; }
+.code-sample {
+  min-width: 0; margin: 1.3em 0; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--mist, #60d3ef) 6%, #10192a), #0f1727);
+  box-shadow: 0 0 0 1px var(--line), 0 5px 16px #09244b0d;
+}
 .code-bar {
   display: flex; align-items: center; gap: 9px; padding: 0 18px;
-  background: #192439; border-bottom: 1px solid #ffffff12; color: #c6d6ed; font: 13px var(--mono);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--sun) 24%, #142039), #ffffff08);
+  border-bottom: 1px solid #ffffff14; color: #e2ebff; font: 13px var(--mono);
+  > svg { color: var(--mist, #60d3ef); }
 }
 button {
   display: inline-flex; align-items: center; gap: 7px; margin-left: auto;
   color: #e4eeff; font: 13px system-ui; min-height: 44px;
-  &:hover, &[aria-pressed=true] { color: #85b7ff; }
+  &:hover, &[aria-pressed=true] { color: var(--mist, #85b7ff); }
   &.wrap-button { justify-content: center; width: 44px; }
   + button { margin-left: 0; }
 }

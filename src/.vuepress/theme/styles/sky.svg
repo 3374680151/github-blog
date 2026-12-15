@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" fill="none">
+  <defs>
+    <linearGradient id="path">
+      <stop stop-color="#45c6e9" stop-opacity="0"/>
+      <stop offset=".36" stop-color="#44abf4" stop-opacity=".32"/>
+      <stop offset=".65" stop-color="#6286ff" stop-opacity=".63"/>
+      <stop offset="1" stop-color="#9273fa" stop-opacity=".06"/>
+    </linearGradient>
+    <radialGradient id="planet" cx=".22" cy=".12" r=".95">
+      <stop stop-color="#e2ffff"/>
+      <stop offset=".34" stop-color="#91e0ff"/>
+      <stop offset=".72" stop-color="#659fff"/>
+      <stop offset="1" stop-color="#7775ea"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#5a99ff" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#5a99ff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="spark" d="M0-9Q1-1 10 0Q1 1 0 9Q-1 1-10 0Q-1-1 0-9" fill="#68acff"/>
+  </defs>
+  <g stroke="url(#path)">
+    <path d="M165 205Q899-69 1430 48"/>
+    <path d="M260 178Q842-56 1450 61" stroke-dasharray="2 6"/>
+    <path d="M452 201Q900-23 1450 114" opacity=".55"/>
+  </g>
+  <g transform="translate(820 70) rotate(-23)">
+    <circle r="82" fill="url(#glow)"/>
+    <ellipse rx="67" ry="14" stroke="#7c9aff" stroke-opacity=".53"/>
+    <ellipse rx="55" ry="11" stroke="#89aaff" stroke-width="4"/>
+    <circle r="33" fill="url(#planet)"/>
+    <path d="M-29-16Q-10-7 26-20M-21 25Q0 28 23 22" stroke="white" stroke-opacity=".23" stroke-width="3"/>
+    <path d="M-55 0a55 11 0 0 0 110 0" stroke="#bddeff" stroke-width="4"/>
+    <path d="M-67 0a67 14 0 0 0 134 0" stroke="#83a8ff"/>
+    <circle cx="62" cy="5" r="4" fill="#91baff"/>
+  </g>
+  <g fill="#689fff">
+    <circle cx="456" cy="49" r="1.6"/><circle cx="565" cy="117" r="2.6"/>
+    <circle cx="612" cy="32" r="1.3"/><circle cx="712" cy="102" r="2"/>
+    <circle cx="892" cy="87" r="1.6"/><circle cx="976" cy="16" r="2"/>
+    <circle cx="1137" cy="34" r="1.5"/><circle cx="1315" cy="70" r="2.5"/>
+    <circle cx="1387" cy="128" r="1.6"/>
+  </g>
+  <use href="#spark" transform="translate(667 60) scale(.85)"/>
+  <use href="#spark" transform="translate(761 33) scale(.48)"/>
+  <use href="#spark" transform="translate(941 68) scale(.66)"/>
+  <use href="#spark" transform="translate(1359 47)"/>
+</svg>

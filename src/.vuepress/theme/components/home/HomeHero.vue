@@ -137,7 +137,7 @@ onUnmounted(() => {
   text-align: center;
   color: #fff;
   background: #060913;
-  min-height: clamp(360px, 64svh, 680px);
+  min-height: var(--hero-height);
   margin-top: calc(-1 * var(--bar));
   padding: calc(var(--bar) + 20px) 18px 60px;
 }
@@ -161,8 +161,8 @@ onUnmounted(() => {
   &::after {
     content: '';
     background:
-      radial-gradient(ellipse 42% 50% at center, rgb(3 12 32 / 55%), transparent),
-      linear-gradient(rgb(2 8 23 / 64%), rgb(6 19 42 / 12%) 54%, rgb(2 9 24 / 54%));
+      radial-gradient(ellipse 38% 46% at center, #030c20b3, transparent),
+      linear-gradient(#020817ab, transparent 47% 64%, #02091880);
   }
 }
 
@@ -176,7 +176,8 @@ onUnmounted(() => {
   width: max(104%, 820px);
   height: 56%;
   background: url('../../styles/orbit.svg') center / 100% 100% no-repeat,
-    radial-gradient(ellipse 45% 32% at 72% 35%, #207bff33, transparent);
+    radial-gradient(ellipse 48% 36% at 72% 37%, #167eff55, transparent),
+    radial-gradient(ellipse 32% 45% at 12% 48%, #584aff28, transparent);
   transition: translate .65s ease-out, opacity .9s;
   opacity: 0;
   &.bright { opacity: 1; }
@@ -244,7 +245,7 @@ onUnmounted(() => {
 @keyframes progress { from { transform: scaleX(.16); } to { transform: scaleX(1); } }
 
 @media (max-width: 720px) {
-  .hero { min-height: clamp(288px, 52svh, 480px); padding-block: calc(var(--bar) + 12px) 54px; }
+  .hero { padding-block: calc(var(--bar) + 12px) 54px; }
   .slides::after { background: linear-gradient(#020817b3, #03112855 30%, #020a1c88 56%, #02081755 75%, #020817b3); }
   .hero-content h1 { font-size: clamp(27px, 8.2vw, 38px); }
   .hero-content p { margin-top: 12px; font-size: 15px; }

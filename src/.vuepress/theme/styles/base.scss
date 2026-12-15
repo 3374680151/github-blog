@@ -7,6 +7,7 @@
   --tint: #f2f6fb;
   --selected: #e7f0ff;
   --bar: 64px;
+  --hero-height: clamp(360px, 64svh, 680px);
   --home-width: min(88%, 1160px);
   --accent: #205bc9;
   --sun: #508ff6;
@@ -35,23 +36,70 @@ body {
 }
 #app { position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; }
 
-// 轨迹只出现在浏览页。手册目录和正文保留纯色阅读底。
+// 浏览页的星图与远山。
 #app:not(:has(.manual-reader)) {
-  --sky: var(--bar);
+  --sky-start: var(--bar);
+  --sky-art: url('./sky.svg');
   background:
-    radial-gradient(ellipse 48% 320px at 88% var(--sky), #438fff1c, transparent),
-    radial-gradient(ellipse 42% 280px at 0 var(--sky), #52caff10, transparent);
-  &:has(.hero) { --sky: 60%; }
-  &:not(:has(.hero))::before {
+    radial-gradient(ellipse 40% 380px at 0 var(--sky-start), #55d4ff21, transparent),
+    radial-gradient(ellipse 48% 350px at 73% var(--sky-start), #659cff2b, transparent),
+    radial-gradient(ellipse 25% 440px at 100% var(--sky-start), #9385ff20, transparent),
+    linear-gradient(90deg, #5fadff0c, transparent 28% 70%, #858aff0c);
+  &::before, &::after {
     content: '';
     position: absolute;
     z-index: -1;
     pointer-events: none;
-    inset: var(--bar) 0 auto;
-    height: 240px;
-    background: url('./orbit.svg') right -9vw top -12px / clamp(640px, 72vw, 1100px) auto no-repeat;
-    mask-image: linear-gradient(90deg, transparent 32%, black 70%);
-    opacity: .65;
+    right: 0;
+  }
+  &::before {
+    left: 0;
+    top: var(--sky-start);
+    height: 260px;
+    background:
+      var(--sky-art) center top / min(100%, 1620px) auto no-repeat,
+      radial-gradient(#619aeb2b .75px, transparent 1px) center / 20px 20px;
+    mask-image: linear-gradient(black, transparent);
+    @media (max-width: 1100px) { background-position: calc(50% - 8vw) top, center; }
+    @media (max-width: 720px) {
+      background-position: right -252px top, center;
+      background-size: 780px auto, 20px 20px;
+    }
+  }
+  // 沿页脚右侧对齐，左边渐隐，避免山脊穿过文章标题。
+  &::after {
+    --fade: linear-gradient(90deg, transparent 35%, black 65%);
+    bottom: 0;
+    height: 172px;
+    aspect-ratio: 1440 / 340;
+    max-width: 100%;
+    background: url('./horizon.svg') right bottom / auto 100% no-repeat;
+    mask-image: var(--fade), linear-gradient(transparent, #000d 18% 40%, #0002 70%, transparent);
+    mask-composite: intersect;
+    @media (max-width: 720px) { --fade: linear-gradient(90deg, transparent, black 55%); }
+  }
+  > footer { border-top: 0; }
+  &:has(.hero) {
+    --sky-start: var(--hero-height);
+    --sky-art: none;
+    > footer { margin-top: 94px; }
+  }
+  @media (min-width: 961px) {
+    // 首页只有一个分类或手册仅一排时，利用空白处展示完整插画。
+    &:has(.home-body .topic:only-child, .library .grid.single)::after {
+      mask-image: var(--fade), linear-gradient(transparent, black 15% 44%, #0002 80%, transparent);
+    }
+    &:has(.home-body .topic:only-child) {
+      > footer { margin-top: clamp(30px, 5svh, 50px); }
+      &::after {
+        height: clamp(245px, 23.6vw, 320px);
+        --fade: linear-gradient(90deg, transparent 58%, black 70%);
+      }
+    }
+    &:has(.library .grid.single)::after {
+      height: clamp(172px, 100svh - 480px, min(23.6vw, 480px));
+      --fade: linear-gradient(90deg, transparent, black 18%);
+    }
   }
 }
 main { flex: 1; }
@@ -108,7 +156,7 @@ svg { flex-shrink: 0; }
   img { border-radius: 12px; }
 }
 @media (max-width: 720px) {
-  :root { --home-width: calc(100% - 36px); }
+  :root { --home-width: calc(100% - 36px); --hero-height: clamp(288px, 52svh, 480px); }
   .shell { width: calc(100% - 36px); }
   .prose { font-size: 16px; }
 }
@@ -144,7 +192,41 @@ html:has(dialog[open]) { overflow: hidden; }
   .reader .prose :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: calc(var(--bar) + 64px); }
 }
 
-// 文章列表、手册和正文共享基础配色，可按篇切换阅读底色。
+// 阅读页的背景固定在视口内，避免长文把渐变拉长。
+#app:has(.manual-reader) {
+  --sheet: color-mix(in srgb, var(--paper) 98%, var(--sun));
+  --mist: #60d3ef;
+  --twilight: #9684fa;
+  background-color: color-mix(in srgb, var(--paper) 92%, var(--sun));
+  &::before, &::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+  }
+  &::before {
+    inset: var(--bar) 0 0;
+    background:
+      radial-gradient(ellipse 55% 65% at 0 0, color-mix(in srgb, var(--mist) 21%, transparent), transparent),
+      radial-gradient(ellipse 50% 80% at 100% 0, color-mix(in srgb, var(--twilight) 20%, transparent), transparent),
+      radial-gradient(color-mix(in srgb, var(--sun) 15%, transparent) .8px, transparent 1px) center / 20px 20px;
+  }
+  &::after {
+    bottom: 0; left: 0; width: 100%; height: clamp(150px, 19vw, 310px);
+    background: url('./horizon.svg') right bottom / auto 100% no-repeat;
+    transform: scaleX(-1);
+    mask-image: linear-gradient(to left, black 15%, transparent 36%), linear-gradient(black 48%, transparent 96%);
+    mask-composite: intersect;
+    opacity: .68;
+  }
+  &:has(.manual-reader.green) {
+    --mist: #6cca9c;
+    --twilight: #b5cb74;
+    &::after { filter: hue-rotate(-68deg); opacity: .35; }
+  }
+  &:has(.manual-reader:is(.wide, .single))::after { display: none; }
+  @media (max-width: 1060px) { &::after { display: none; } }
+}
 :root:not([data-theme=dark]) .catalog,
 :root:not([data-theme=dark]) #app:has(.manual-reader) {
   --line: #e3e8ee;
@@ -154,8 +236,8 @@ html:has(dialog[open]) { overflow: hidden; }
   color: var(--ink);
 }
 :root:not([data-theme=dark]) #app:has(.manual-reader.green) {
-  --paper: #fafbf8;
-  --panel: #fff;
+  --paper: #f5faf2;
+  --panel: #f9fcf6;
   --ink: #243c32;
   --muted: #50675c;
   --line: #dae6dd;
@@ -164,7 +246,6 @@ html:has(dialog[open]) { overflow: hidden; }
   --accent: #347751;
   --sun: #72a989;
   color: var(--ink);
-  background: var(--paper);
 }
 :root[data-theme=dark] #app:has(.manual-reader.green) {
   --paper: #111915;
@@ -177,5 +258,4 @@ html:has(dialog[open]) { overflow: hidden; }
   --accent: #8fd7aa;
   --sun: #68b384;
   color: var(--ink);
-  background: var(--paper);
 }

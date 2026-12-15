@@ -44,6 +44,6 @@ watch(expandable, items => {
 .chapter-list { position: relative; }
 .chapter-list h2 { padding-right: 88px; margin: 0 0 10px; font-size: 21px; }
 small { display: inline-block; margin-left: 6px; font-size: 14px; color: var(--muted); font-weight: 400; }
-.toggle { position: absolute; top: -4px; right: 0; font-size: 13px; min-height: 40px; color: var(--muted); }
+.toggle { position: absolute; top: 2px; right: 0; font-size: 13px; min-height: 44px; color: var(--muted); }
 .toggle:hover { color: var(--accent); }
 </style>
