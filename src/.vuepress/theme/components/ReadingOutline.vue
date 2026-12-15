@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive, useTemplateRef, watch } from 'vue'
 import { ChevronDown } from '@lucide/vue'
 import type { Post } from '../posts'
 
@@ -11,10 +11,21 @@ const current = computed(() => props.sections.find(group =>
 const toggled = reactive(new Map<string, boolean>())
 const expanded = (link: string) => !long.value || (toggled.get(link) ?? link === current.value)
 watch(current, link => { if (link) toggled.delete(link) })
+const nav = useTemplateRef('nav')
+watch(() => props.active, () => {
+  const menu = nav.value
+  const item = menu?.querySelector('a[aria-current]')
+  if (!menu || !item || !menu.clientHeight || menu.scrollHeight <= menu.clientHeight) return
+  const bounds = menu.getBoundingClientRect()
+  const link = item.getBoundingClientRect()
+  if (link.top < bounds.top || link.bottom > bounds.bottom) {
+    menu.scrollTop += link.top - bounds.top - menu.clientHeight / 3
+  }
+}, { flush: 'post' })
 </script>
 
 <template>
-  <nav aria-label="本文目录">
+  <nav ref="nav" aria-label="本文目录">
     <div v-for="section in sections" :key="section.link">
       <div class="row">
         <a :href="section.link" :aria-current="section.link === active ? 'location' : undefined">
@@ -36,17 +47,18 @@ watch(current, link => { if (link) toggled.delete(link) })
 </template>
 
 <style scoped lang="scss">
+nav { border-left: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 .row { display: flex; align-items: center; }
 a {
-  display: block; flex: 1; font-size: 14px; line-height: 1.55; padding: 7px 0;
+  display: block; flex: 1; font-size: 14px; line-height: 1.55; padding: 6px 0 6px 12px;
   color: var(--muted); overflow-wrap: anywhere;
   &:hover, &[aria-current] { color: var(--accent); }
-  &[aria-current] { font-weight: 600; }
+  &[aria-current] { font-weight: 600; box-shadow: inset 2px 0 currentColor; background: var(--selected); border-radius: 0 6px 6px 0; }
 }
 button { display: grid; place-items: center; width: 30px; min-height: 34px; color: var(--muted); }
 button:hover { color: var(--accent); }
 button[aria-expanded=true] svg { transform: rotate(180deg); }
-.sub { padding-left: calc(var(--depth, 1) * 12px); }
+.sub { padding-left: calc(12px + var(--depth, 1) * 10px); font-size: 13px; }
 @media(max-width: 1060px) {
   a { padding-block: 11px; }
   button { width: 44px; min-height: 44px; }

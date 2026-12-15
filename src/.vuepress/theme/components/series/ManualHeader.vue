@@ -50,14 +50,14 @@ async function share() {
 </template>
 
 <style scoped lang="scss">
-header { border-bottom: 1px dashed var(--line); padding-bottom: 21px; }
+header { border-bottom: 1px solid var(--line); padding-bottom: 17px; }
 nav, .byline, .author, button { display: flex; align-items: center; }
 nav, .byline { gap: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
 nav > span:not([aria-current]) { opacity: .58; }
 a:hover, button:hover { color: var(--accent); }
 .eyebrow { font: inherit; font-size: 13px; font-weight: 550; text-transform: none; color: var(--accent); margin: 24px 0 10px; letter-spacing: .035em; }
 h1 { font-size: clamp(28px, 2.3vw, 35px); line-height: 1.4; letter-spacing: -.035em; text-wrap: balance; }
-.byline { margin-top: 22px; gap: 8px 18px; }
+.byline { margin-top: 16px; gap: 8px 18px; font-size: 13px; }
 .author { font-weight: 600; gap: 10px; color: var(--ink); }
 .author span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--selected); color: var(--accent); font: 550 16px system-ui; }
 button { min-height: 34px; margin-left: auto; gap: 4px; font-size: 13px; }

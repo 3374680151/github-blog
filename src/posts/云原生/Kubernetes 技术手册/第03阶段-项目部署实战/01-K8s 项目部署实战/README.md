@@ -1,5 +1,6 @@
 ---
 permalink: /posts/第三阶段/笔记/k8s项目部署实战.html
+description: 在集群中部署 WordPress 和 MySQL，配置数据持久化与 Ingress 访问入口。
 ---
 
 # PHP项目部署

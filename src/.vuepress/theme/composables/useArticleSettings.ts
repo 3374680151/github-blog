@@ -6,6 +6,7 @@ export type ReadingPreferences = {
   layout: 'standard' | 'wide' | 'focus'
   font: number
   wrap: boolean
+  green: boolean
 }
 
 type ReaderOptions = Partial<ReadingPreferences> & {
@@ -28,6 +29,7 @@ export function useArticleSettings(path: string) {
       layout: layout === 'wide' || layout === 'focus' ? layout : 'standard',
       font: typeof font === 'number' && Number.isInteger(font) && font >= 15 && font <= 21 ? font : library.value.font,
       wrap: typeof wrap === 'boolean' ? wrap : library.value.wrap,
+      green: options.value.green === true,
     }
   })
   const settings = computed(() => ({ ...defaults.value, ...overrides.value }))

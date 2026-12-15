@@ -42,7 +42,7 @@ export function useReading(post: Post | undefined, prose: Ref<HTMLElement | null
       else if (scrollY > 0) anchor = '#' + headings[headings.length - 1].id
     }
     active.value = anchor || (headings.length ? '#' + headings[0].id : '')
-    if (post) remember(post.path, anchor, collection.value)
+    if (post) remember(post.path, anchor, collection.value, progress.value)
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(measure)

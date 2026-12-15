@@ -120,8 +120,18 @@ html:has(dialog[open]) { overflow: hidden; }
   .reader .prose :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: calc(var(--bar) + 64px); }
 }
 
-// 手册总览与章节使用同一套阅读配色，离开阅读页后恢复站点主题。
+// 文章列表、手册和正文共享基础配色，可按篇切换阅读底色。
+:root:not([data-theme=dark]) .catalog,
 :root:not([data-theme=dark]) #app:has(.manual-reader) {
+  --ink: #161f31;
+  --muted: #59687e;
+  --line: #e3e8ee;
+  --tint: #f6f8fb;
+  --accent: #215fd2;
+  --selected: #eff5ff;
+  color: var(--ink);
+}
+:root:not([data-theme=dark]) #app:has(.manual-reader.green) {
   --paper: #fafbf8;
   --panel: #fff;
   --ink: #243c32;
@@ -134,7 +144,7 @@ html:has(dialog[open]) { overflow: hidden; }
   color: var(--ink);
   background: var(--paper);
 }
-:root[data-theme=dark] #app:has(.manual-reader) {
+:root[data-theme=dark] #app:has(.manual-reader.green) {
   --paper: #111915;
   --panel: #17201b;
   --ink: #e0ebe3;

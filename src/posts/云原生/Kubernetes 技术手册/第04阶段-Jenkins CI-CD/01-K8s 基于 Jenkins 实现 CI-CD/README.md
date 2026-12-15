@@ -1,5 +1,6 @@
 ---
 permalink: /posts/第四阶段/笔记/k8s基于Jenkins实现CICD.html
+description: 搭建 Jenkins 构建环境，编写流水线并部署 Spring Boot 和 Spring Cloud 项目。
 ---
 
 # k8s集群部署CICD环境

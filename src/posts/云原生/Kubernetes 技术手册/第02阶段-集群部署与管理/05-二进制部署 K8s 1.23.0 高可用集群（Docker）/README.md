@@ -1,5 +1,7 @@
 ---
 permalink: /posts/第二阶段/二进制部署k8s1.23.0高可用集群(docker)/笔记/二进制部署k8s1.23.0高可用集群(docker).html
+shortTitle: K8s 1.23.0 高可用集群的二进制部署（Docker）
+description: 准备证书并部署 etcd 集群，逐一配置 Kubernetes 控制平面和工作节点。
 ---
 
 # 第一章：k8s介绍及集群环境部署

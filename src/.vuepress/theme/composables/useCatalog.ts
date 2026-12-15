@@ -28,8 +28,8 @@ export function useCatalog(posts: Ref<Post[]>) {
     if (status.value === 'unread') return !finished.value.has(post.path)
     return true
   }))
-  const categories = computed(() => ['', ...categoriesOf(posts.value)].map(name => ({
-    name, count: selection.value.filter(({ post }) => !name || post.category === name).length,
+  const categories = computed(() => categoriesOf(posts.value).map(name => ({
+    name, count: selection.value.filter(({ post }) => post.category === name).length,
   })))
   const scope = computed(() => selection.value.filter(({ post }) => !category.value || post.category === category.value))
   const tags = computed(() => tagsOf(scope.value.map(hit => hit.post)))
@@ -40,7 +40,7 @@ export function useCatalog(posts: Ref<Post[]>) {
   const books = computed(() => directoryOf(posts.value).filter(group => !category.value || group.category === category.value)
     .flatMap(group => group.books))
   const recent = computed(() => resume(posts.value))
-  const active = computed(() => !!(category.value || saved.value || status.value || tag.value || term.value))
+  const active = computed(() => !!(category.value || status.value || tag.value || term.value))
 
   function change(values: Record<string, string | undefined>, replace = false) {
     const location = withoutScrollRestoration({ path: route.path, query: { ...route.query, ...values } })
@@ -54,7 +54,7 @@ export function useCatalog(posts: Ref<Post[]>) {
     change({ tag: name === tag.value ? undefined : name })
   }
   function reset() {
-    change({ q: undefined, category: undefined, tag: undefined, saved: undefined, status: undefined })
+    change({ q: undefined, category: undefined, tag: undefined, status: undefined })
   }
   return { category, term, tag, status, saved, compact, oldest, active, categories, results, tags, books, recent,
     loading, failed, change, reset, selectCategory, selectTag }

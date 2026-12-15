@@ -1,5 +1,7 @@
 ---
 permalink: /posts/第二阶段/kubeadm部署k8s1.23.0单节点集群(docker)/笔记/kubeadm部署k8s1.23.0单节点集群(docker).html
+shortTitle: K8s 1.23.0 单节点部署（Docker）
+description: 用 kubeadm 初始化集群，安装 Calico 网络插件，再部署 Nginx 验证服务是否可访问。
 ---
 
 

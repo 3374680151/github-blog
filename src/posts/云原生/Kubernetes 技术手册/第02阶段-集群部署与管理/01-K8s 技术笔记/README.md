@@ -1,5 +1,6 @@
 ---
 permalink: /posts/第二阶段/k8s技术笔记/笔记/k8s技术笔记.html
+description: 用 YAML 定义 Pod，通过 Service 和 Ingress 暴露服务，并配置访问权限与持久化存储。
 ---
 
 # 第一章：k8s资源管理方式

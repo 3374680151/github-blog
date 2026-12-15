@@ -20,6 +20,14 @@ const sections = computed(() => props.groups.map(group => ({
   items: group.entries.filter(entry => entry.tag !== group.category),
   to: categoryLink(group.category),
 })))
+const total = computed(() => props.groups.reduce((count, group) => count + group.count, 0))
+const inCatalog = computed(() => route.path === '/categories/' && route.query.saved !== '1')
+const allActive = computed(() => inCatalog.value && !route.query.category && !route.query.tag)
+
+function selected(category: string, tag = '') {
+  if (!inCatalog.value || (route.query.tag || '') !== tag) return false
+  return route.query.category === category || (!route.query.category && !!tag)
+}
 
 function show(visible = false, pin = false) {
   clearTimeout(timer)
@@ -53,9 +61,9 @@ async function move(event: KeyboardEvent) {
   event.preventDefault()
   show(true, true)
   await nextTick()
-  const rows = root.value?.querySelectorAll<HTMLAnchorElement>('.panel a')
+  const rows = root.value?.querySelectorAll<HTMLElement>('.panel > a, .choices > a, .choices summary, .choices details[open] a')
   if (!rows?.length) return
-  const index = [...rows].indexOf(document.activeElement as HTMLAnchorElement)
+  const index = [...rows].indexOf(document.activeElement as HTMLElement)
   const next = index === -1 ? (down ? 0 : rows.length - 1) : (index + (down ? 1 : -1) + rows.length) % rows.length
   rows[next].focus()
 }
@@ -82,15 +90,26 @@ onUnmounted(() => clearTimeout(timer))
         技术文章 <ChevronDown :size="14" />
       </button>
       <div v-if="open" :id="id" class="panel">
-        <RouteLink class="all" to="/categories/" :aria-current="route.fullPath === '/categories/' ? 'page' : undefined"
-          @click="show()">全部文章</RouteLink>
+        <RouteLink class="all" to="/categories/" :aria-current="allActive ? 'page' : undefined" @click="show()">
+          全部文章<small>{{ total }} 篇</small>
+        </RouteLink>
         <div v-for="{ group, items, to } in sections" :key="group.id" class="choices"
           role="group" :aria-label="group.category">
-          <RouteLink class="category-link" :to="to" :style="{ '--tone': group.color }"
-            :aria-current="route.fullPath === to ? 'page' : undefined" @click="show()">{{ group.category }}</RouteLink>
-          <RouteLink v-for="item in items" :key="item.to" :to="item.to"
-            :aria-current="route.fullPath === item.to ? 'page' : undefined" @click="show()">
-            {{ item.tag }}<small>{{ item.posts.length }}</small>
+          <details v-if="items.length">
+            <summary>
+              {{ group.category }}
+              <small v-if="groups.length > 1">{{ group.count }} 篇</small>
+              <ChevronDown :size="15" aria-hidden="true" />
+            </summary>
+            <RouteLink v-if="groups.length > 1" :to="to" :aria-current="selected(group.category) ? 'page' : undefined"
+              @click="show()">全部{{ group.category }}文章</RouteLink>
+            <RouteLink v-for="item in items" :key="item.to" :to="item.to"
+              :aria-current="selected(group.category, item.tag) ? 'page' : undefined" @click="show()">
+              {{ item.tag }}<small>{{ item.posts.length }} 篇</small>
+            </RouteLink>
+          </details>
+          <RouteLink v-else class="category-link" :to="to" :aria-current="selected(group.category) ? 'page' : undefined" @click="show()">
+            {{ group.category }}<small>{{ group.count }} 篇</small>
           </RouteLink>
         </div>
       </div>
@@ -106,7 +125,7 @@ onUnmounted(() => clearTimeout(timer))
 <style scoped lang="scss">
 .browse { display: flex; align-items: center; gap: clamp(20px, 2.4vw, 36px); }
 .other { display: contents; }
-.item { position: relative; }
+.item { position: relative; --panel-width: 244px; }
 .direct, .trigger {
   display: flex; align-items: center; position: relative; gap: 7px; min-height: var(--bar);
   font-size: 15px; font-weight: 500; white-space: nowrap;
@@ -118,24 +137,28 @@ onUnmounted(() => clearTimeout(timer))
 .trigger svg { transition: transform .16s; }
 .trigger[aria-expanded=true] svg { transform: rotate(180deg); }
 .panel {
-  position: absolute; top: calc(100% + 5px); left: -14px; width: 216px; padding: 5px 0;
+  position: absolute; top: calc(100% + 6px); left: -18px; width: var(--panel-width); padding: 7px;
   max-height: min(470px, 100dvh - var(--bar) - 18px); overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 5px; box-shadow: 0 4px 14px #0a1d3b17;
-  a {
-    display: flex; align-items: center; min-height: 36px; padding: 6px 13px;
-    font-size: 14px; line-height: 1.55; overflow-wrap: anywhere;
-    &[aria-current] { color: var(--accent); font-weight: 600; }
-    &:hover, &:focus-visible { background: var(--tint); color: var(--accent); outline-offset: -2px; }
+  border-radius: 14px; box-shadow: 0 8px 28px #0a1d3b16, 0 2px 6px #0a1d3b08;
+  a, summary {
+    display: flex; align-items: center; min-height: 38px; gap: 12px; padding: 7px 11px; border-radius: 8px;
+    font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; transition: background .15s, color .15s;
+    &:hover, &:focus-visible, &:active { background: var(--tint); color: var(--accent); outline-offset: -2px; }
+    &[aria-current] { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); color: var(--accent); font-weight: 600; }
+    &:is(:hover, :focus-visible, [aria-current]) small { color: inherit; }
   }
-  .choices { border-top: 1px solid var(--line); padding-block: 3px; }
-  .choices a { min-height: 32px; padding: 4px 14px 4px 26px; gap: 8px; }
-  small { margin-left: auto; color: var(--muted); font-size: 12px; }
-  .choices .category-link { padding-left: 13px; gap: 7px; font-weight: 600; }
-  .category-link::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); flex: none; }
+  small { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 400; }
+  .all, .category-link, summary { font-weight: 600; }
+  summary { cursor: pointer; list-style: none; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { transition: transform .16s; }
+  details[open] summary svg { transform: rotate(180deg); }
+  .choices { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 5px; }
+  details a { padding-left: 25px; }
 }
 .browse:not(.mobile) .item:has(.panel)::before {
-  position: absolute; content: ''; top: 100%; height: 6px; left: -14px; width: 216px;
+  position: absolute; content: ''; top: 100%; height: 6px; left: -18px; width: var(--panel-width);
 }
 .mobile {
   display: block;
@@ -145,11 +168,9 @@ onUnmounted(() => clearTimeout(timer))
   .other .direct { justify-content: center; padding: 0; }
   .panel {
     position: static; width: 100%; max-height: none; overflow: visible;
-    padding: 0; border: none; border-radius: 6px; box-shadow: none; background: var(--tint);
-    .choices { padding: 0; }
-    .choices a, .choices .category-link, .all { min-height: 44px; padding-inline: 12px; }
-    .choices a:not(.category-link) { padding-left: 25px; }
-    a:active { background: var(--selected); }
+    padding: 4px; border: none; border-radius: 10px; box-shadow: none; background: var(--tint);
+    .choices { padding: 0; margin-top: 3px; }
+    a, summary { min-height: 44px; }
   }
 }
 </style>

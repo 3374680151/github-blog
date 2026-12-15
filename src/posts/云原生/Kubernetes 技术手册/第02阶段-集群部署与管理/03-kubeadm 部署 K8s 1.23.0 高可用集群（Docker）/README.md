@@ -1,5 +1,7 @@
 ---
 permalink: /posts/第二阶段/kubeadm部署k8s1.23.0高可用集群(docker)/笔记/kubeadm部署k8s1.23.0高可用集群(docker).html
+shortTitle: K8s 1.23.0 高可用部署（Docker）
+description: 用 HAProxy 和 Keepalived 为控制平面提供高可用入口，再用 kubeadm 加入其他节点。
 ---
 
 # 第一章：K8S介绍及部署

@@ -14,6 +14,7 @@ export interface Post {
   category: string
   tags: string[]
   description: string
+  excerpt: string
   sections: (Heading & { children: Heading[] })[]
   filename: string
   folders: string[]
@@ -66,7 +67,7 @@ export function tagsOf(posts: Post[]) {
   for (const post of posts) {
     for (const name of post.tags) counts.set(name, (counts.get(name) ?? 0) + 1)
   }
-  return Array.from(counts, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
+  return Array.from(counts, ([name, count]) => ({ name, count }))
 }
 
 export const formatDate = (date: string) => date.replaceAll('-', '.')

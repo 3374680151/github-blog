@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { RouteLink } from 'vuepress/client'
-import { ArrowRight, ChevronRight } from '@lucide/vue'
+import { ArrowRight, ArrowUpRight, BookOpen } from '@lucide/vue'
 import { bookLink, type Handbook } from '../../posts'
 import { topicsLink } from '../../data/topics'
 import type { Resume } from '../../composables/useLibrary'
-import TrackIcon from '../TrackIcon.vue'
+import TopicArt from '../TopicArt.vue'
 
 defineProps<{
   category: string
@@ -12,7 +12,6 @@ defineProps<{
   recent?: Resume
   tags: { name: string; count: number }[]
   tag: string
-  showTags: boolean
 }>()
 defineEmits<{ select: [name: string] }>()
 </script>
@@ -21,61 +20,67 @@ defineEmits<{ select: [name: string] }>()
   <aside>
     <RouteLink v-if="recent" class="resume" :to="recent.to">
       <strong>继续阅读 <ArrowRight :size="16" /></strong>
-      {{ recent.post.title }}
+      {{ recent.post.shortTitle || recent.post.title }}
       <small v-if="recent.section">{{ recent.section.title }}</small>
-    </RouteLink>
-    <section v-if="books.length" class="books">
-      <h2>技术手册<RouteLink to="/handbooks/">全部手册 <ArrowRight :size="14" /></RouteLink></h2>
-      <RouteLink v-for="book in books" :key="book.id" :to="bookLink(book.id)" class="book" :style="{ '--tone': book.color }">
-        <span><TrackIcon :id="book.icon" :size="18" /></span>{{ book.title }}
-        <small>{{ book.chapters.length }} 章</small><ChevronRight :size="15" />
-      </RouteLink>
-    </section>
-    <section v-if="tags.length" id="tag-panel" :class="{ visible: showTags }">
-      <h2>技术标签
-        <RouteLink :to="category ? topicsLink(category) : '/topics/'">
-          专题速查 <ArrowRight :size="14" />
-        </RouteLink>
-      </h2>
-      <div class="tags">
-        <button v-for="item in tags" :key="item.name" :aria-pressed="tag === item.name" @click="$emit('select', item.name)">
-          {{ item.name }}<small v-if="item.count > 1">{{ item.count }}</small>
-        </button>
+      <div v-if="recent.progress" class="progress">
+        <progress :value="recent.progress" max="100" aria-label="阅读进度" />{{ recent.progress }}%
       </div>
+    </RouteLink>
+    <RouteLink v-for="book in books" :key="book.id" :to="bookLink(book.id)" class="book" :style="{ '--tone': book.color }">
+      <TopicArt :icon="book.icon" />
+      <span><BookOpen :size="17" />{{ book.category }} · {{ book.chapters.length }} 章</span>
+      <strong>{{ book.title }}</strong>
+      <span>查看目录 <ArrowRight :size="15" /></span>
+    </RouteLink>
+    <section v-if="tags.length">
+      <h2>按主题浏览
+        <RouteLink :to="category ? topicsLink(category) : '/topics/'">专题速查 <ArrowUpRight :size="15" /></RouteLink>
+      </h2>
+      <button v-for="item in tags" :key="item.name" :aria-pressed="tag === item.name" @click="$emit('select', item.name)">
+        {{ item.name }}<small>{{ item.count }} 篇</small>
+      </button>
     </section>
   </aside>
 </template>
 
 <style scoped lang="scss">
-aside { position: sticky; top: calc(var(--bar) + 24px); overflow: auto; max-height: calc(100dvh - var(--bar) - 44px); scrollbar-width: thin; overflow-wrap: anywhere; }
-h2, h2 a, .book, .resume strong { display: flex; align-items: center; }
-h2 { justify-content: space-between; font-size: 17px; margin-bottom: 13px; }
-h2 a { gap: 5px; font-size: 13px; font-weight: 450; color: var(--muted); }
-.books { padding: 10px 0 22px; }
-.books + section { border-top: 1px solid var(--line); padding-top: 24px; }
-.book { gap: 10px; font-size: 15px; min-height: 50px; font-weight: 520; }
-.book small { margin-left: auto; font-size: 13px; font-weight: 400; white-space: nowrap; }
-.book small,.book > svg { color: var(--muted); }
-.book span {
-  color: color-mix(in srgb, var(--tone) 74%, var(--ink)); background: color-mix(in srgb, var(--tone) 11%, var(--panel));
-  display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px;
+aside {
+  position: sticky; top: calc(var(--bar) + 24px); overflow: auto; max-height: calc(100dvh - var(--bar) - 44px);
+  scrollbar-width: thin; overflow-wrap: anywhere; padding: 6px 0; display: grid; gap: 18px;
 }
-.resume { display: block; font-size: 15px; margin: 8px 0 18px; background: var(--tint); border-radius: 12px; padding: 16px 18px; }
+h2, h2 a, .book span, button, .resume strong, .progress { display: flex; align-items: center; }
+.resume { display: block; font-size: 15px; background: var(--tint); border-radius: 14px; padding: 16px 20px; }
 .resume strong { justify-content: space-between; font-size: 13px; color: var(--accent); margin-bottom: 6px; }
 .resume small { display: block; color: var(--muted); margin-top: 4px; }
-.tags { display: flex; gap: 8px; flex-wrap: wrap; }
-.tags button {
-  display: inline-flex; gap: 6px; align-items: center; padding: 6px 11px;
-  color: var(--muted); font-size: 13px; background: var(--tint); border-radius: 7px;
-  small { font: 12px var(--mono); }
+.progress { gap: 12px; font-size: 12px; margin-top: 8px; color: var(--accent); }
+progress { height: 5px; flex: 1; accent-color: var(--accent); }
+.book {
+  display: block; position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; padding: 22px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 5%, var(--panel)), color-mix(in srgb, var(--tone) 15%, var(--panel)));
+  border: 1px solid color-mix(in srgb, var(--tone) 15%, var(--panel));
+  .art {
+    position: absolute; z-index: -1; width: 75%; height: auto; right: -11.5%; top: 50%; transform: translateY(-50%);
+    mask-image: linear-gradient(to right, transparent, #000 32%); background: transparent; transition: transform .2s;
+  }
+  &:hover { border-color: var(--sun); }
+  &:hover .art { transform: translateY(-50%) scale(1.04); }
+  span { gap: 7px; font-size: 13px; color: var(--muted); }
+  span:last-child { color: var(--accent); font-weight: 550; }
+  strong { display: block; font-size: 21px; line-height: 1.38; font-weight: 660; letter-spacing: -.4px; margin: 14px 0 19px; width: 54%; text-wrap: balance; }
 }
-.tags button:hover, .tags button[aria-pressed=true] { background: var(--selected); color: var(--accent); }
-a:hover { color: var(--accent); }
-@media (max-width: 1000px) {
-  aside { position: static; max-height: none; display: contents; }
-  .books, .resume, section:not(.visible) { display: none; }
-  .books + section { padding-block: 14px; border: 0; }
-  .tags button { min-height: 38px; }
-  h2 { font-size: 14px; margin-bottom: 8px; }
+section { margin-top: 12px; }
+h2 { justify-content: space-between; font-size: 17px; font-weight: 620; margin-bottom: 7px; }
+h2 a { gap: 3px; font-size: 13px; font-weight: 420; color: var(--muted); }
+button {
+  width: 100%; gap: 12px; padding-inline: 10px; font-size: 14px; text-align: left; min-height: 42px; border-radius: 8px;
+  color: color-mix(in srgb, var(--ink) 60%, var(--muted));
+  small { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+button:hover { background: var(--tint); }
+button[aria-pressed=true] { font-weight: 600; background: var(--selected); }
+button:hover, button[aria-pressed=true], h2 a:hover, .resume:hover { color: var(--accent); }
+button:is(:hover, [aria-pressed=true]) small { color: inherit; }
+@media(max-width: 1000px) {
+  aside { display: none; }
 }
 </style>

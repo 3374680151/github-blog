@@ -3,12 +3,12 @@ import { withBase } from 'vuepress/client'
 import { readingLink, type Post, type Heading } from '../posts'
 import type { ReadingPreferences } from './useArticleSettings'
 
-export type Resume = { post: Post; section?: Heading; to: string }
+export type Resume = { post: Post; section?: Heading; to: string; progress?: number }
 
 type Library = {
   saved: string[]
   finished: string[]
-  last: { path: string; anchor: string; collection?: string }[]
+  last: { path: string; anchor: string; collection?: string; progress?: number }[]
   font: number
   wrap: boolean
   articles: Record<string, Partial<ReadingPreferences> | undefined>
@@ -28,10 +28,11 @@ function toggle(field: 'saved' | 'finished', path: string) {
   update({ [field]: paths.includes(path) ? paths.filter(item => item !== path) : [path, ...paths] })
 }
 
-function remember(path: string, anchor: string, collection?: string) {
+function remember(path: string, anchor: string, collection: string | undefined, progress: number) {
   const last = library.value.last
-  if (last[0]?.path === path && last[0]?.anchor === anchor && last[0]?.collection === collection) return
-  update({ last: [{ path, anchor, collection }, ...last.filter(item => item.path !== path)].slice(0, 50) })
+  const current = last[0]
+  if (current?.path === path && current.anchor === anchor && current.collection === collection && current.progress === progress) return
+  update({ last: [{ path, anchor, collection, progress }, ...last.filter(item => item.path !== path)].slice(0, 50) })
 }
 
 function resume(posts: Post[]): Resume | undefined {
@@ -39,7 +40,7 @@ function resume(posts: Post[]): Resume | undefined {
     const post = posts.find(post => post.path === item.path)
     if (post && !library.value.finished.includes(item.path)) {
       const section = post.sections.flatMap(section => [section, ...section.children]).find(section => section.link === item.anchor)
-      return { post, section, to: readingLink(item.path, item.collection, section?.link) }
+      return { post, section, progress: item.progress, to: readingLink(item.path, item.collection, section?.link) }
     }
   }
 }

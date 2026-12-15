@@ -44,10 +44,10 @@ onUnmounted(() => clearTimeout(timer))
 </template>
 
 <style scoped lang="scss">
-.code-sample { min-width: 0; margin: 1.4em 0; border-radius: 14px; overflow: hidden; background: #0c1321; }
+.code-sample { min-width: 0; margin: 1.3em 0; border-radius: 12px; overflow: hidden; background: #101827; }
 .code-bar {
   display: flex; align-items: center; gap: 9px; padding: 0 18px;
-  background: #192639; color: #c6d6ed; font: 13px var(--mono);
+  background: #192439; border-bottom: 1px solid #ffffff12; color: #c6d6ed; font: 13px var(--mono);
 }
 button {
   display: inline-flex; align-items: center; gap: 7px; margin-left: auto;

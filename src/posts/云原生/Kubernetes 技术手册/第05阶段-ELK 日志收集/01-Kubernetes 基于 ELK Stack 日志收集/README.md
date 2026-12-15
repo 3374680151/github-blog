@@ -1,5 +1,6 @@
 ---
 permalink: /posts/第五阶段/笔记/Kubernetes基于ELKStack日志收集.html
+description: 用 Kafka 缓冲容器日志，通过 Logstash 写入 Elasticsearch，再用 Kibana 查询日志。
 ---
 
 

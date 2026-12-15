@@ -1,5 +1,6 @@
 ---
 permalink: /posts/第一阶段/笔记/docker_containerd容器管理.html
+description: 从镜像和数据卷入手，配置容器网络，用 Compose 编排服务，再用 containerd 管理容器。
 ---
 
 ## 第一章：Docker快速入门

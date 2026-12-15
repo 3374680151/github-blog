@@ -42,13 +42,13 @@ const title = computed(() => book.value.kind === 'series' && !props.post.folders
       </div>
       <nav v-if="navigation" class="adjacent" aria-label="相邻文章">
         <RouteLink v-if="previous" :to="chapterLink(book, previous)">
-          <small><ArrowLeft :size="15" />{{ book.kind === 'series' ? '上一章' : '上一篇' }}</small>{{ previous.title }}
+          <small><ArrowLeft :size="15" />{{ book.kind === 'series' ? '上一章' : '上一篇' }}</small>{{ previous.shortTitle || previous.title }}
         </RouteLink>
         <RouteLink v-else :to="bookLink(book.id)">
           <small><ArrowLeft :size="15" />返回总览</small>{{ book.title }}
         </RouteLink>
         <RouteLink v-if="next" :to="chapterLink(book, next)" class="next">
-          <small>{{ book.kind === 'series' ? '下一章' : '下一篇' }}<ArrowRight :size="15" /></small>{{ next.title }}
+          <small>{{ book.kind === 'series' ? '下一章' : '下一篇' }}<ArrowRight :size="15" /></small>{{ next.shortTitle || next.title }}
         </RouteLink>
         <RouteLink v-else-if="previous" class="next" :to="bookLink(book.id)">
           <small>{{ book.kind === 'series' ? '已到最后一章' : '已到最后一篇' }} <Check :size="15" /></small>返回《{{ book.title }}》
@@ -68,8 +68,8 @@ const title = computed(() => book.value.kind === 'series' && !props.post.folders
 }
 .adjacent {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; font-weight: 550;
-  a { border-radius: 14px; border: 1px solid var(--line); padding: 18px; background: var(--panel); }
-  a:hover { border-color: var(--sun); color: var(--accent); }
+  a { border-radius: 12px; border: 1px solid var(--line); padding: 18px; background: var(--panel); transition: border-color .16s, background .16s, color .16s; }
+  a:hover { border-color: var(--sun); color: var(--accent); background: var(--selected); }
   small { gap: 6px; margin-bottom: 6px; color: var(--muted); font-weight: 400; }
 }
 .next { grid-column: 2; text-align: right; }

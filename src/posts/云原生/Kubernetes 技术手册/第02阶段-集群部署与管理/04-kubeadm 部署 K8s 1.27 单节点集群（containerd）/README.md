@@ -1,5 +1,7 @@
 ---
 permalink: /posts/第二阶段/kubeadm部署k8s1.27单节点集群(containerd)/笔记/kubeadm部署k8s1.27单节点集群(containerd).html
+shortTitle: K8s 1.27 单节点部署（containerd）
+description: 配置 containerd 运行时，用 kubeadm 初始化集群，再部署 Calico 和 Kuboard。
 ---
 
 # 第一章：基于Containerd的k8s集群部署

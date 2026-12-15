@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ALargeSmall, ChevronDown, Bookmark, BookmarkCheck, Minus, Plus, WrapText, PanelLeft, Columns2, AlignCenter } from '@lucide/vue'
+import { ALargeSmall, ChevronDown, Bookmark, BookmarkCheck, Minus, Plus, WrapText, PanelLeft, Columns2, AlignCenter, Leaf } from '@lucide/vue'
 import { useLibrary } from '../composables/useLibrary'
 import { useArticleSettings } from '../composables/useArticleSettings'
 
@@ -34,6 +34,9 @@ const modes = [
       </div>
       <button class="tool" role="switch" :aria-checked="settings.wrap" @click="change({ wrap: !settings.wrap })">
         <WrapText :size="17" />代码换行<span class="switch" />
+      </button>
+      <button class="tool" role="switch" :aria-checked="settings.green" @click="change({ green: !settings.green })">
+        <Leaf :size="17" />护眼绿<span class="switch" />
       </button>
       <button v-if="modified" class="restore" @click="reset(); emit('relayout')">还原本文排版</button>
     </details>

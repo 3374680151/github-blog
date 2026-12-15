@@ -40,6 +40,7 @@ export function postMetadata(page: Page, file: string): Post {
     shortTitle: String(data.shortTitle ?? '').trim() || undefined,
     minutes: Math.max(1, Math.ceil(units / 300)),
     description: String(data.description || '').trim(),
+    excerpt: String(page.markdownEnv.articleExcerpt || ''),
     sections: page.headers.map(({ title, link, children: nested }) => ({ title, link, children: children(nested) })),
   }
 }

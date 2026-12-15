@@ -50,7 +50,7 @@ const level = computed(() => props.depth ?? 0)
 
 <style scoped lang="scss">
 .branch { font-size: 16px; line-height: 1.55; }
-.nested { margin-left: 12px; padding-left: 10px; border-left: 1px solid var(--line); }
+.nested { margin-left: 7px; padding-left: 7px; border-left: 1px solid var(--line); }
 .line, .document, button, summary, .branch h3 { display: flex; align-items: center; }
 .line { gap: 6px; }
 .branch .document {
@@ -81,7 +81,8 @@ details[open] > summary svg { transform: rotate(90deg); }
   border-left: 2px solid transparent; border-radius: 0 7px 7px 0; color: var(--muted);
 }
 .side .document:hover { color: var(--accent); background: var(--tint); }
-.side .document[aria-current] { color: var(--accent); background: var(--selected); border-color: var(--accent); }
+.side .document[aria-current] { color: var(--accent); background: var(--selected); border-color: var(--accent); font-weight: 550; }
+.side .document[aria-current] .number { color: inherit; }
 @media(max-width: 1060px) {
   .branch .document, button, summary { min-height: 44px; }
   .branch .document { align-items: baseline; gap: 9px; }
