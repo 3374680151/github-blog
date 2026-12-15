@@ -674,7 +674,7 @@ pipeline {
 
 - 动态Slave：Jenkins Master 和 Jenkins Slave 以容器形式运行在 Kubernetes 集中，由Master动态创建Slave的Pod，自动注册到 Master，然后执行任务，任务结束Pod自动销毁； 
 
-![1692713905380](../../../../Linux高级运维/Kubernetes微服务架构师项目实战班/04. Kubernetes基于Jenkins实现CICD/笔记/k8s基于Jenkins实现CICD.assets/1692713905380.png)
+![1692713905380](k8s基于Jenkins实现CICD.assets/1692713905380.png)
 
 
 

@@ -16,6 +16,10 @@ export default defineUserConfig({
     ['link', { rel: 'icon', href: `${base}mark.svg`, type: 'image/svg+xml' }],
     ['script', {}, `try { if (localStorage.getItem('appearance') === 'dark') document.documentElement.dataset.theme = 'dark' } catch {}`],
   ],
-  markdown: { headers: { level: [2, 3] } },
+  markdown: {
+    headers: { level: [2, 3] },
+    // 编辑器导出的「笔记.assets/图片.png」按当前文档的相对路径解析。
+    assets: { aliasSupport: '@-prefix' },
+  },
   theme,
 })
